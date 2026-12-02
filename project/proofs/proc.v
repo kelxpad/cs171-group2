@@ -32,6 +32,8 @@ Definition make_proc (pid: nat) (state: procstate) (tick: nat) (burst: nat): pro
   ; remaining_burst := burst
   |}.
 
+Notation "$( w ; x ; y ; z )" := (make_proc w x y z).
+
 Definition set_state (st: procstate) (p: proc): proc :=
   make_proc (pid p) st (creation_tick p) (remaining_burst p).
 
@@ -59,9 +61,12 @@ Definition candidates (ps: proclist): proclist :=
     ps.
 
 Definition better (p q: proc): bool :=
-  if (remaining_burst p <? remaining_burst q)
-  then true
-  else false.
+  (remaining_burst p <? remaining_burst q)
+  || ((remaining_burst p =? remaining_burst q)
+     && (creation_tick p <? creation_tick q))
+  || ((remaining_burst p =? remaining_burst q)
+     && (creation_tick p =? creation_tick q)
+     && (pid p <? pid q)).
 
 Fixpoint best (b: proc) (ps: proclist): proc :=
   match ps with
