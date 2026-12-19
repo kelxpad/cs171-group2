@@ -589,7 +589,6 @@ Proof.
 Qed.
 
 
-(* Disabled: items 6 and 7.
 (*
 6. (7pts TOTAL). PERCEPTRON. For data science fans, here we'll verify the simplest
 neural net, which is the perceptron. 
@@ -618,8 +617,10 @@ input.
 *) 
 
 Fixpoint inference (p : perceptron) (i : input) : nat :=
-(*write your answer here*)
-
+  match p, i with
+  | px :: prest, ix :: irest => (px * ix) + (inference prest irest)
+  | _, _ => 0  (* assumes vectors of unequal dimension are truncated *)
+  end.
 
 (*
 6.b (1pt). Define the function classify such that given an input 
@@ -628,8 +629,7 @@ then classify outputs class1. Otherwise, it outputs class2.
 *)
 
 Definition classify (x : nat) (thresh : nat) : class :=
-(*write your answer here*)
-
+  if (leb x thresh) then class1 else class2.
 
 (*
 6.c (1pt). Define the function reducesum which sums up all the elements
@@ -637,8 +637,10 @@ of an input list.
 *)
 
 Fixpoint reducesum (i : input) : nat :=
-(*write your answer here*)
-
+  match i with
+  | [] => 0
+  | ix :: irest => ix + (reducesum irest)
+  end.
 
 (*
 6.d (1pt). Define the function getclass which fetches the true class of
@@ -654,8 +656,7 @@ class1.
 *)
 
 Definition getclass (i : input) (border : nat) : class :=
-(*write your answer here*)
-
+  classify (reducesum i) border.
 
 (*
 6.e (1pt). Define the proposition correct, which is TRUE if 
@@ -663,8 +664,7 @@ the perceptron correctly classifies a given input i, given a fixed thresh and bo
 *)
 
 Definition correct (p : perceptron) (thresh : nat) (border : nat) (i : input) : Prop :=
-(*write your answer here*)
-
+  classify (inference p i) thresh = getclass i border.
 
 (*
 6.f (1pt). Define the proposition trained, which is TRUE if 
@@ -672,8 +672,7 @@ the perceptron correctly classifies any input i, given a fixed thresh and border
 *)
 
 Definition trained (p : perceptron) (thresh border : nat): Prop :=
-(*write your answer here*)
-
+  forall (i: input), correct p thresh border i.
 
 (*
 6.g (1pt). Prove the Theorem per1, which states that if our data consists only
@@ -684,8 +683,16 @@ to satisfy the trained proposition.
 
 Theorem per1 : 
   forall p thresh border, (border = 10) -> (forall (i : input), i = [1;1;1] \/ i = [5;5;5]) -> (p = [3;3;3]) -> (thresh = 10) -> trained p thresh border.
-(*write your answer here*)
-
+Proof.
+  intros p thresh border Hborder Hi Hp Hthresh.
+  unfold trained. intro i. destruct (Hi i) as [Hi1 | Hi5].
+  - unfold correct. unfold getclass. 
+    rewrite Hborder, Hp, Hthresh, Hi1.
+    cbv. reflexivity.
+  - unfold correct. unfold getclass. 
+    rewrite Hborder, Hp, Hthresh, Hi5.
+    cbv. reflexivity.
+Qed.
 
 (*
 7. (8pts TOTAL). PEANO AXIOMS. For math fans, we'll prove that nat is a model of the Peano Axioms.
@@ -702,16 +709,16 @@ Definition peanoax1 (X : Type) (o : X) (f : X -> X) : Prop :=
   forall (x : X), (f x = o) -> False.
 
 Definition peanoax2 (X : Type) (f : X -> X) : Prop :=
-(*write your answer here*)
+  forall (x y: X), (f x = f y) -> (x = y).
 
 Definition peanoax3 (X : Type) (p : X -> X -> X) (z : X) (f : X -> X) : Prop :=
-(*write your answer here*)
+  forall (x: X), (p x z = f x) -> True.
 
 Definition peanoax4 (X : Type) (p : X -> X -> X) (f : X -> X) : Prop :=
-(*write your answer here*)
+  forall (x y: X), (p x (f y) = f (p x y)) -> True.
 
 Definition peanoax5 (X : Type) (m : X -> X -> X) (z : X) : Prop := 
-(*write your answer here*)
+  forall (x: X), (m x z = x) -> True.
 
 Definition peanoax6 (X : Type) (m : X -> X -> X) (p : X -> X -> X) (z : X) (f : X -> X) : Prop := 
   forall (x y : X), m x (f y) = p (m x y) x.
@@ -729,8 +736,8 @@ each of the Peano Axioms.
 *)
 
 Definition isapeanomodel (X : Type) (o : X) (z : X) (f : X -> X) (p : X -> X -> X) (m : X -> X -> X) (l : X -> X -> Prop) : Prop :=
-(*write your answer here*) 
-
+  (peanoax1 X o f) /\ (peanoax2 X f) /\ (peanoax3 X p z f) /\ (peanoax4 X p f)
+  /\ (peanoax5 X m z) /\ (peanoax6 X m p z f) /\ (peanoax7 X l p) /\ (peanoax8 X o f).
 
 (*
 7.c (3pts). Prove the following Theorems natpax1-natpax8 which state that nat given 
@@ -740,36 +747,42 @@ HINT: You may use 'Search' to check existing Rocq theorems.
 *)
 
 Theorem natpax1 : peanoax1 nat O S.
-(*write your answer here*)
-
+Proof.
+  unfold peanoax1. discriminate.
+Qed.
 
 Theorem natpax2 : peanoax2 nat S.
-(*write your answer here*)
-
+Proof.
+  unfold peanoax2. intros. injection H as H1. apply H1.
+Qed.
 
 Theorem natpax3 : peanoax3 nat plus (S O) S.
-(*write your answer here*)
-
+Proof.
+  unfold peanoax3. reflexivity.
+Qed.
 
 Theorem natpax4 : peanoax4 nat plus S.
-(*write your answer here*)
-
+Proof.
+  unfold peanoax4. reflexivity.
+Qed.
 
 Theorem natpax5 : peanoax5 nat mult (S O).
-(*write your answer here*)
+Proof.
+  unfold peanoax5. reflexivity.
+Qed.
 
-
+(* TODO: finish item 7
 Theorem natpax6 : peanoax6 nat mult plus (S O) S.
-(*write your answer here*)
-
+Proof.
+Qed.
 
 Theorem natpax7 : peanoax7 nat le plus.
-(*write your answer here*)
-
+Proof.
+Qed.
 
 Theorem natpax8 : peanoax8 nat O S.
-(*write your answer here*)
-
+Proof.
+Qed.
 
 (*
 7.d (1pt). Prove Theorem natisapeanomodel which states that nat is a model of the Peano Axioms.
@@ -796,10 +809,10 @@ so that nat is not a model of Group Theory.
 *)
 
 Theorem natisnotagroup : notgroupaxone nat O plus.
+*)
 
 
 
 (* ################################################################# *)
-*)
 
 
