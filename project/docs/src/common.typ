@@ -1,0 +1,68 @@
+// Herein lies all common imports, functions, etc.
+#import "@preview/codly:2.0.0"
+#import "@preview/itemize:0.3.1"
+
+// common variables
+
+#let hnf = "1."
+
+// isms
+
+#let ie = context { text("i.e.,", font: "New Computer Modern", style: "italic") }
+#let eg = context { text("e.g.,", font: "New Computer Modern", style: "italic") }
+#let aka = context { text("a.k.a.,", font: "New Computer Modern", style: "italic") }
+#let fka = context { text("f.k.a.,", font: "New Computer Modern", style: "italic") }
+#let etc = context { text("etc.", font: "New Computer Modern", style: "italic") }
+
+// macros
+
+#let llm(file, note, ref: none) = enum.item[
+  #raw("LLM_Logs/" + file)
+  \ \
+  #note
+  #if (ref != none) { itemize.elabel(ref) }
+]
+
+#let ol(..args) = itemize.default-enum[
+  #enum(
+    ..args.named(),
+    ..args.pos(),
+  )
+]
+
+#let ul(..args) = itemize.default-list[
+  #list(
+    ..args.named(),
+    ..args.pos(),
+  )
+]
+
+#let code = codly.new
+
+#let highlightrange(s, e, color: blue.lighten(80%)) = range(s, e + 1).map((n) => (line: n, color: color))
+
+#let file(..args, file: none) = {
+  let f = if (file != none) { file } else { args.pos().at(0) }
+
+  code(
+    file: f,
+    path("/" + f),
+    ..args.named(),
+  )
+}
+
+#let listing(content, caption: [], ref: none) = [
+  #figure(caption: caption)[#content] #label(if (ref != none) { ref } else { "" })
+]
+
+#let file-subset(f, base: 1, bounds: none) = (ranges: none) => f(
+    smart-skip: (
+      first: false,
+      rest: true,
+    ),
+    ranges: if (ranges == none) { 
+      ((base + 1, if (bounds == none) { none } else { base + bounds }),)
+    } else {
+      ranges.map((p) => (p.at(0) + base, if (p.at(1) == none) or (bounds <= p.at(1)) { base + bounds } else { p.at(1) + base }))
+    },
+)

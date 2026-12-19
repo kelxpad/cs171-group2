@@ -1,0 +1,4 @@
+.nix
+*.sw[po]
+build
+*.pdf

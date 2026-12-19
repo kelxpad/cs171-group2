@@ -1,0 +1,28 @@
+build: clean
+  @echo 'Compiling document...'
+  @typst compile main.typ build/cs140project2.pdf
+  @echo 'Done!'
+
+scratch:
+  @echo 'Compiling scratch build...'
+  @mkdir -p build && typst compile main.typ build/scratch-$(date +%y%m%d%H%M).pdf
+  @echo 'Done!'
+
+
+clean:
+  @echo 'Cleaning build directory...'
+  @if [ -d build ]; then rm -r build; fi && mkdir -p build
+
+[windows]
+[script("powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File")]
+[extension(".ps1")]
+watch:
+  $ErrorActionPreference = 'Stop'
+  New-Item -ItemType Directory -Force -Path build | Out-Null
+  typst watch main.typ build/cs140project2.pdf
+  exit $LASTEXITCODE
+
+[unix]
+watch:
+  @mkdir -p build
+  @typst watch main.typ build/cs140project2.pdf
