@@ -42,6 +42,10 @@ Definition set_burst (b: nat) (p: proc): proc :=
 
 Definition proclist: Type := list proc.
 
+Definition unique_pids (ps: proclist): Prop :=
+  forall (p q: proc),
+    In p ps -> In q ps -> pid p = pid q -> p = q.
+
 Fixpoint update_proclist (ps: proclist) (id: nat) (f: proc -> proc): proclist :=
   match ps with
   | [] => []

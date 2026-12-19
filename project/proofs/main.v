@@ -9,7 +9,7 @@ From SJF Require Export sys.
 
 (*
 a process is selected if and only if
-the list of RUNNABLE processes is non-empty
+the list of `RUNNABLE` processes is non-empty
 *)
 
 Theorem select_none:
@@ -22,7 +22,7 @@ Proof.
 Qed.
 
 (*
-the selected process belongs to the list of RUNNABLE processes
+the selected process belongs to the list of `RUNNABLE` processes
 and has the smallest remaining burst time of all available processes
 *)
 
@@ -127,3 +127,26 @@ Proof.
     + apply best_in_list.
     + unfold is_best. intros. apply best_minimum. rewrite <- Hc. exact H0.
 Qed.
+
+(*
+a newly `RUNNABLE` process does not replace the current process while it
+remains able to run with a positive burst budget (i.e., process run to completion)
+*)
+
+Theorem non_preemption:
+  forall (s s': system),
+    step s s' -> is_preserved s s'.
+Proof.
+  intros. inversion H; subst.
+  - unfold is_preserved. intros. unfold is_running in H3.
+    destruct H3. rewrite -> H3 in H0. discriminate H0.
+  - unfold is_preserved. intros. unfold is_running in *.
+    destruct H0. destruct H2. simpl. rewrite <- H0.
+    rewrite <- H2. reflexivity.
+  - unfold is_preserved. intros. exfalso. unfold is_running in *.
+    destruct H0 as [Hpc [Hpi Hps]]. destruct H2 as [Hp0c [Hp0i Hp0s]].
+    assert (Hpid: pid p = pid p0).
+    {
+      rewrite -> Hpc in Hp0c. injection Hp0c as Hpid. exact Hpid.
+    }
+Abort.
