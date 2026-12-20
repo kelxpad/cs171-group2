@@ -78,3 +78,10 @@
     align(left, it),
   ))
 }
+
+#include "src/p01_abstract.typ"
+#include "src/p02_introduction.typ"
+#include "src/p03_property_specification.typ"
+#include "src/p04_results_and_discussion.typ"
+#include "src/p05_conclusion.typ"
+#include "src/p06_references.typ"
