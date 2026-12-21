@@ -31,6 +31,19 @@ Definition is_running (s: system) (p: proc): Prop :=
 Definition has_burst (p: proc): Prop :=
   remaining_burst p > 0.
 
+(* The current process agrees with every RUNNING entry and, when present,
+   identifies an actual RUNNING process in the table. *)
+Definition running_consistent (s: system): Prop :=
+  (forall p: proc, In p (proctable s) -> state p = RUNNING ->
+    current_process s = some (pid p))
+  /\ (forall id: nat, current_process s = some id ->
+    exists p: proc, In p (proctable s) /\ pid p = id /\ state p = RUNNING).
+
+Definition valid_system (s: system): Prop :=
+  unique_pids (proctable s)
+  /\ bounded_pids (proctable s)
+  /\ running_consistent s.
+
 Inductive step: system -> system -> Prop :=
   | dispatch:
       forall (s: system) (p: proc),
@@ -81,8 +94,14 @@ Inductive step: system -> system -> Prop :=
       forall (s: system) (p: proc),
         step s (spawn_proc (remaining_burst p) s).
 
+Inductive reachable: system -> Prop :=
+  | reachable_empty: reachable empty_system
+  | reachable_step:
+      forall s s': system,
+        reachable s -> step s s' -> reachable s'.
+
 Definition is_preserved (s s': system): Prop :=
   forall p: proc,
     is_running s p
     -> has_burst p
-    -> current_process s' = some (pid p).
+    -> exists q: proc, pid q = pid p /\ is_running s' q.

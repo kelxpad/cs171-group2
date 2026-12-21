@@ -128,6 +128,129 @@ Proof.
     + unfold is_best. intros. apply best_minimum. rewrite <- Hc. exact H0.
 Qed.
 
+(* P4: every reachable system has distinct, bounded process identifiers
+   and a consistent current process. *)
+
+Theorem empty_system_valid:
+  valid_system empty_system.
+Proof.
+  unfold valid_system, unique_pids, bounded_pids, running_consistent.
+  simpl. split; [constructor |].
+  split.
+  - intros id Hin. contradiction.
+  - split.
+    + intros p Hin Hstate. contradiction.
+    + intros id Hcurrent. discriminate Hcurrent.
+Qed.
+
+Theorem step_preserves_valid_system:
+  forall (s s': system),
+    valid_system s -> step s s' -> valid_system s'.
+Proof.
+  intros s s' Hvalid Hstep.
+  destruct Hstep as [st p Hidle Hselect Hin
+    | st p Hrun Hburst
+    | st p Hrun Hburst
+    | st p];
+    destruct Hvalid as [Hunique [Hbounded [Hrunning Hcurrent]]].
+  - (* dispatch *)
+    pose proof (update_preserves_pid_invariants
+      (proctable st) (pid p) (set_state RUNNING)
+      (fun q => eq_refl) Hunique Hbounded) as [Hunique' Hbounded'].
+    unfold valid_system. cbn [proctable].
+    split; [exact Hunique' |]. split; [exact Hbounded' |].
+    unfold running_consistent. cbn [proctable current_process].
+    split.
+    + intros q Hq Hstate.
+      destruct (update_proclist_cases _ _ _ _ Hunique Hq) as
+        [[r [Hr [Hpid Hupdated]]] | [Hprevious Hother]].
+      * subst q. simpl. rewrite Hpid. reflexivity.
+      * pose proof (Hrunning q Hprevious Hstate) as Hactive.
+        rewrite Hidle in Hactive. discriminate Hactive.
+    + intros id Hid. injection Hid as Hid. subst id.
+      exists (set_state RUNNING p). split.
+      * apply update_proclist_target; assumption.
+      * simpl. split; reflexivity.
+  - (* run *)
+    destruct Hrun as [Hactive [Hin Hstate]].
+    pose proof (update_preserves_pid_invariants
+      (proctable st) (pid p) (set_burst (remaining_burst p - 1))
+      (fun q => eq_refl) Hunique Hbounded) as [Hunique' Hbounded'].
+    unfold valid_system. cbn [proctable].
+    split; [exact Hunique' |]. split; [exact Hbounded' |].
+    unfold running_consistent. cbn [proctable current_process].
+    split.
+    + intros q Hq Hqstate.
+      destruct (update_proclist_cases _ _ _ _ Hunique Hq) as
+        [[r [Hr [Hpid Hupdated]]] | [Hprevious Hother]].
+      * subst q. simpl. rewrite Hpid. reflexivity.
+      * rewrite <- Hactive. apply Hrunning; assumption.
+    + intros id Hid. injection Hid as Hid. subst id.
+      exists (set_burst (remaining_burst p - 1) p). split.
+      * apply update_proclist_target; assumption.
+      * simpl. split; [reflexivity | exact Hstate].
+  - (* exit *)
+    destruct Hrun as [Hactive [Hin Hstate]].
+    pose proof (update_preserves_pid_invariants
+      (proctable st) (pid p) (set_state ZOMBIE)
+      (fun q => eq_refl) Hunique Hbounded) as [Hunique' Hbounded'].
+    unfold valid_system. cbn [proctable].
+    split; [exact Hunique' |]. split; [exact Hbounded' |].
+    unfold running_consistent. cbn [proctable current_process].
+    split.
+    + intros q Hq Hqstate.
+      destruct (update_proclist_cases _ _ _ _ Hunique Hq) as
+        [[r [Hr [Hpid Hupdated]]] | [Hprevious Hother]].
+      * subst q. simpl in Hqstate. discriminate Hqstate.
+      * pose proof (Hrunning q Hprevious Hqstate) as Hqactive.
+        congruence.
+    + intros id Hid. discriminate Hid.
+  - (* arrive *)
+    unfold valid_system. cbn [spawn_proc proctable].
+    split.
+    + unfold unique_pids in *. simpl. constructor.
+      * intro Hfresh.
+        pose proof (Hbounded (length (proctable st)) Hfresh).
+        lia.
+      * exact Hunique.
+    + split.
+      * unfold bounded_pids in *. simpl.
+        intros id Hin. destruct Hin as [Hid | Hin].
+        -- lia.
+        -- pose proof (Hbounded id Hin). lia.
+      * unfold running_consistent. simpl. split.
+        -- intros q Hq Hstate. destruct Hq as [Hnew | Hold].
+           ++ subst q. discriminate Hstate.
+           ++ apply Hrunning; assumption.
+        -- intros id Hid.
+           destruct (Hcurrent id Hid) as [q [Hq [Hpid Hstate]]].
+           exists q. split.
+           ++ right. exact Hq.
+           ++ split; assumption.
+Qed.
+
+Theorem reachable_valid:
+  forall s: system, reachable s -> valid_system s.
+Proof.
+  intros s Hreachable.
+  induction Hreachable as [|st st' Hreach IH Hstep].
+  - exact empty_system_valid.
+  - apply (step_preserves_valid_system st st'); assumption.
+Qed.
+
+Corollary running_process_unique:
+  forall (s: system) (p q: proc),
+    valid_system s ->
+    In p (proctable s) -> state p = RUNNING ->
+    In q (proctable s) -> state q = RUNNING -> p = q.
+Proof.
+  intros s p q [Hunique [Hbounded [Hrunning Hcurrent]]] Hp Hps Hq Hqs.
+  apply (unique_pids_inj (proctable s)); try assumption.
+  pose proof (Hrunning p Hp Hps).
+  pose proof (Hrunning q Hq Hqs).
+  congruence.
+Qed.
+
 (*
 a newly `RUNNABLE` process does not replace the current process while it
 remains able to run with a positive burst budget (i.e., process run to completion)
@@ -135,18 +258,44 @@ remains able to run with a positive burst budget (i.e., process run to completio
 
 Theorem non_preemption:
   forall (s s': system),
-    step s s' -> is_preserved s s'.
+    valid_system s -> step s s' -> is_preserved s s'.
 Proof.
-  intros. inversion H; subst.
-  - unfold is_preserved. intros. unfold is_running in H3.
-    destruct H3. rewrite -> H3 in H0. discriminate H0.
-  - unfold is_preserved. intros. unfold is_running in *.
-    destruct H0. destruct H2. simpl. rewrite <- H0.
-    rewrite <- H2. reflexivity.
-  - unfold is_preserved. intros. exfalso. unfold is_running in *.
-    destruct H0 as [Hpc [Hpi Hps]]. destruct H2 as [Hp0c [Hp0i Hp0s]].
-    assert (Hpid: pid p = pid p0).
-    {
-      rewrite -> Hpc in Hp0c. injection Hp0c as Hpid. exact Hpid.
-    }
-Abort.
+  intros s s' Hvalid Hstep.
+  pose proof (step_preserves_valid_system s s' Hvalid Hstep) as Hvalid'.
+  unfold is_preserved. intros p Hrun Hburst.
+  destruct Hrun as [Hpc [Hpi Hps]].
+  assert (Hpc': current_process s' = some (pid p)).
+  {
+    destruct Hstep as [st q Hidle Hselect Hin
+      | st q Hrunq Hburstq
+      | st q Hrunq Hburstq
+      | st q].
+    - congruence.
+    - simpl. destruct Hrunq as [Hqc Hq]. congruence.
+    - exfalso. destruct Hrunq as [Hqc [Hqi Hqs]].
+      destruct Hvalid as [Hunique Hrest].
+      assert (Hsame: p = q).
+      {
+        apply (unique_pids_inj (proctable st)); try assumption.
+        congruence.
+      }
+      subst q. contradiction.
+    - simpl. exact Hpc.
+  }
+  destruct Hvalid' as [Hunique' [Hbounded' [Hrunning' Hcurrent']]].
+  destruct (Hcurrent' (pid p) Hpc') as [q [Hqi [Hqpid Hqs]]].
+  exists q. split; [exact Hqpid |].
+  unfold is_running. split.
+  - rewrite Hqpid. exact Hpc'.
+  - split; assumption.
+Qed.
+
+Corollary reachable_non_preemption:
+  forall (s s': system),
+    reachable s -> step s s' -> is_preserved s s'.
+Proof.
+  intros s s' Hreachable Hstep.
+  apply non_preemption.
+  - apply reachable_valid. exact Hreachable.
+  - exact Hstep.
+Qed.
