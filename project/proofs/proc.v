@@ -177,6 +177,29 @@ Definition candidates (ps: proclist): proclist :=
       end)
     ps.
 
+Lemma candidates_spec:
+  forall (ps: proclist) (p: proc),
+    In p (candidates ps) <-> In p ps /\ state p = RUNNABLE.
+Proof.
+  intros ps p. unfold candidates. rewrite filter_In.
+  destruct (state p); split; intros [Hin Hstate]; split;
+    try exact Hin; try discriminate; reflexivity.
+Qed.
+
+(* Scheduling keys are ordered by burst, creation tick, and PID. *)
+Definition priority_key (p: proc): nat * nat * nat :=
+  (remaining_burst p, creation_tick p, pid p).
+
+Definition lex_lt (x y: nat * nat * nat): Prop :=
+  let '(xb, xa, xi) := x in
+  let '(yb, ya, yi) := y in
+  xb < yb
+  \/ (xb = yb /\ xa < ya)
+  \/ (xb = yb /\ xa = ya /\ xi < yi).
+
+Definition lex_le (x y: nat * nat * nat): Prop :=
+  lex_lt x y \/ x = y.
+
 Definition better (p q: proc): bool :=
   (remaining_burst p <? remaining_burst q)
   || ((remaining_burst p =? remaining_burst q)
