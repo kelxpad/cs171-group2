@@ -2,6 +2,8 @@
 #import "@preview/codly:2.0.0"
 #import "@preview/itemize:0.3.1"
 
+#import "defs.typ": *
+
 // common variables
 
 #let hnf = "1."
@@ -66,3 +68,9 @@
       ranges.map((p) => (p.at(0) + base, if (p.at(1) == none) or (bounds <= p.at(1)) { base + bounds } else { p.at(1) + base }))
     },
 )
+
+// files
+
+#let proofs-main = file.with(file: "/proofs/main.v")
+#let proofs-sys = file.with(file: "/proofs/sys.v")
+#let proofs-proc = file.with(file: "/proofs/proc.v")

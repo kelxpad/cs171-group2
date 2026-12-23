@@ -24,7 +24,7 @@
 
 #show: article.with(
   lang: "en",
-  page-margins: 0.5in,
+  page-margins: 1in,
   par-first-line-indent: 0em,
   par-spacing: 1em,
   heading-numbering: hnf,
@@ -36,6 +36,10 @@
   date: datetime(year: 2026, month: 12, day: 25).display("[day] [month repr:long] [year]"),
 )
 
+// inline headings for property titles
+#show heading.where(level: 4): it => context {
+  strong(it.body) + [ ]
+}
 // experiment on floating figures
 /*
 #show figure: it =>  place(
@@ -56,6 +60,9 @@
     it
   }
 }
+
+// math block spacing
+#show math.equation.where(block: true): set block(above: 1.5em, below: 1.5em)
 
 // code block formatting
 #show: codly.theme("one-light", accent: blue)
@@ -85,3 +92,9 @@
 #include "src/p04_results_and_discussion.typ"
 #include "src/p05_conclusion.typ"
 #include "src/p06_references.typ"
+
+#pagebreak()
+
+#show: appendix.with(title: "Appendices")
+
+#include "src/p07_appendix.typ"
