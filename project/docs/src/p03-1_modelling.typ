@@ -43,7 +43,7 @@ found in #link(<app-proc>)[Appendix A]. These include:
   a process record
 - `proclist` type alias (@proc-v:43) for a list of `proc`s
 
-=== System Model
+=== System Model <model-sys>
 
 We model a single-processor SJF scheduler as a system of states and transitions.
 A system state is a 3-tuple 
@@ -111,10 +111,6 @@ is denoted by $multistep$.
 The transition system consists of four events, each updating only the specified
 fields.
 
-#[
-
-#set enum(spacing: 1em)
-
 // TODO: come up with better formulation of post-conditions
 + *`arrive`* --- for $s step_arrive s'$, prepend a new process 
   $p = (|proctable(s)|, RUNNABLE, tick(s), b)$ for any burst budget $b in NN$ to the
@@ -132,8 +128,6 @@ fields.
 + *`exit`* --- for $s step_exit s'$, given $currproc(s, p)$ and $burst(p) = 0$,
   set $procstate(p) = ZOMBIE$ and $current(s') = bot$, such that $procs_RUNNING
   (proctable(s')) = emptyset$.
-
-]
 
 Note that terminated processes remain in the process table.
 

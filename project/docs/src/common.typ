@@ -18,6 +18,24 @@
 
 // macros
 
+#let bycases(..cases) = enum(
+  numbering: (..nums) => strong[Case #numbering("1.1", ..nums):],
+  ..cases.pos().map(enum.item),
+)
+
+#let missingfig(content) = {
+  box(
+    stroke: 1pt + black,
+    fill: orange,
+    width: 100%,
+    inset: 1em
+  )[
+    #align(center)[missing fig]
+
+    #content
+  ]
+}
+
 #let llm(file, note, ref: none) = enum.item[
   #raw("LLM_Logs/" + file)
   \ \
@@ -48,13 +66,13 @@
 
   code(
     file: f,
-    path("/" + f),
     ..args.named(),
+    path("/" + f),
   )
 }
 
 #let listing(content, caption: [], ref: none) = [
-  #figure(caption: caption)[#content] #label(if (ref != none) { ref } else { "" })
+  #figure(content, caption: caption) #label(if (ref != none) { ref } else { "" })
 ]
 
 #let file-subset(f, base: 1, bounds: none) = (ranges: none) => f(
@@ -71,6 +89,40 @@
 
 // files
 
-#let proofs-main = file.with(file: "/proofs/main.v")
-#let proofs-sys = file.with(file: "/proofs/sys.v")
+#let proofs-main(..args) = {
+  codly.new(
+    raw(
+      read("/proofs/main.v"),
+      block: true,
+      lang: "rocq",
+    ),
+    file: "main.v",
+    ..args.named(),
+  )
+}
+
+#let proofs-sys(..args) = {
+  codly.new(
+    raw(
+      read("/proofs/proc.v"),
+      block: true,
+      lang: "rocq",
+    ),
+    file: "proc.v",
+    ..args.named(),
+  )
+}
+
+#let proofs-sys(..args) = {
+  codly.new(
+    raw(
+      read("/proofs/sys.v"),
+      block: true,
+      lang: "rocq",
+    ),
+    file: "sys.v",
+    ..args.named(),
+  )
+}
+
 #let proofs-proc = file.with(file: "/proofs/proc.v")

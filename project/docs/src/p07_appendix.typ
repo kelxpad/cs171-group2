@@ -15,3 +15,11 @@
   caption: [Full contents of `sys.v`.],
   ref: "sys-v",
 )
+
+= System Model and Definitions <app-main>
+
+#listing(
+  proofs-main(),
+  caption: [Full contents of `main.v`.],
+  ref: "main-v",
+)

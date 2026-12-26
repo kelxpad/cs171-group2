@@ -65,15 +65,16 @@
 #show math.equation.where(block: true): set block(above: 1.5em, below: 1.5em)
 
 // code block formatting
-#show: codly.theme("one-light", accent: blue)
+#show: codly.theme(codly.define-theme(
+  base: "one-light",
+  accent: blue,
+))
 #show: codly.set_(lang-position: none, smart-skip: true)
 #show: codly.ref-set_(sep: [, Line ])
+#set raw(syntaxes: "Rocq.sublime-syntax", theme: "Rocq.tmTheme")
 
 // itemized list item references
 #show: itemize.config.ref
-
-// experiment on breakable figures
-#show figure: set block(breakable: true)
 
 // block quote formatting
 #show quote.where(block: true): it => {
@@ -86,6 +87,10 @@
   ))
 }
 
+// ordered and unordered list spacing
+#set enum(spacing: 1em)
+#set list(spacing: 1em)
+
 #include "src/p01_abstract.typ"
 #include "src/p02_introduction.typ"
 #include "src/p03_property_specification.typ"
@@ -96,5 +101,8 @@
 #pagebreak()
 
 #show: appendix.with(title: "Appendices")
+
+// experiment on breakable figures
+#show figure: set block(breakable: true)
 
 #include "src/p07_appendix.typ"
