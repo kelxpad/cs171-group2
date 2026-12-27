@@ -86,7 +86,18 @@ Example six :
   if X > 2 then Y := 1 else Y := 0 end
   {{ Y = 1}}.
 Proof.
-Admitted. 
+  apply hoare_if.
+  - eapply hoare_consequence_pre.
+    + apply hoare_asgn.
+    + unfold assert_implies, assertion_sub, t_update.
+      intros st _. reflexivity.
+  - apply hoare_pre_false.
+    intros st [Hpos Hguard].
+    simpl in Hpos, Hguard.
+    apply not_true_is_false in Hguard.
+    apply negb_false_iff in Hguard.
+    exact (axone X 2 st (conj Hpos Hguard)).
+Qed.
 
 (*1pt. *)
 Example seven :
@@ -94,7 +105,14 @@ Example seven :
   while X > 0 do X := X - 1 end
   {{ X = 0 }}.
 Proof.
-Admitted.
+  eapply hoare_consequence with (P' := {{ True }}).
+  - apply hoare_while. apply hoare_post_true. intros st. exact I.
+  - unfold assert_implies. intros st _. exact I.
+  - unfold assert_implies. intros st [_ Hguard]. simpl in Hguard.
+    apply not_true_is_false in Hguard.
+    apply negb_false_iff in Hguard.
+    apply Nat.leb_le in Hguard. simpl. lia.
+Qed.
 
 (*1pt. *)
 Example eight :
@@ -107,7 +125,28 @@ Example eight :
   end
   {{ Y = Z * Z }}.
 Proof.
-Admitted.     
+  eapply hoare_seq with (Q := {{ X = 0 }}).
+  - eapply hoare_seq with (Q := {{ Y = X * X }}).
+    + eapply hoare_consequence_post.
+      * apply hoare_while. eapply hoare_seq.
+        -- apply hoare_asgn.
+        -- eapply hoare_consequence_pre.
+           ++ apply hoare_asgn.
+           ++ unfold assert_implies, assertion_sub, t_update.
+              intros st [Hsquare _]. simpl in *. nia.
+      * unfold assert_implies. intros st [Hsquare Hguard]. simpl in *.
+        apply not_true_is_false in Hguard.
+        apply negb_false_iff in Hguard.
+        apply Nat.eqb_eq in Hguard. now rewrite <- Hguard.
+    + eapply hoare_consequence_pre.
+      * apply hoare_asgn.
+      * unfold assert_implies, assertion_sub, t_update.
+        intros st Hzero. simpl in *. now rewrite Hzero.
+  - eapply hoare_consequence_pre.
+    + apply hoare_asgn.
+    + unfold assert_implies, assertion_sub, t_update.
+      intros st _. reflexivity.
+Qed.
 
 (*1pt. *)
 Example nine :
@@ -120,7 +159,28 @@ Example nine :
   end
   {{ Y = Z * (Z + 1)}}.
 Proof.
-Admitted.
+  eapply hoare_seq with (Q := {{ X = 1 }}).
+  - eapply hoare_seq with (Q := {{ Y = X * (X + 1) }}).
+    + eapply hoare_consequence_post.
+      * apply hoare_while. eapply hoare_seq.
+        -- apply hoare_asgn.
+        -- eapply hoare_consequence_pre.
+           ++ apply hoare_asgn.
+           ++ unfold assert_implies, assertion_sub, t_update.
+              intros st [Hproduct _]. simpl in *. nia.
+      * unfold assert_implies. intros st [Hproduct Hguard]. simpl in *.
+        apply not_true_is_false in Hguard.
+        apply negb_false_iff in Hguard.
+        apply Nat.eqb_eq in Hguard. now rewrite <- Hguard.
+    + eapply hoare_consequence_pre.
+      * apply hoare_asgn.
+      * unfold assert_implies, assertion_sub, t_update.
+        intros st _. reflexivity.
+  - eapply hoare_consequence_pre.
+    + apply hoare_asgn.
+    + unfold assert_implies, assertion_sub, t_update.
+      intros st _. reflexivity.
+Qed.
 
 (*1pt. *)
 Example ten :
@@ -133,4 +193,27 @@ Example ten :
   end
   {{ Y = Z * (Z + 1)}}.
 Proof.
-Admitted.
+  eapply hoare_seq with (Q := {{ X = 1 }}).
+  - eapply hoare_seq with (Q := {{ 1 <= X /\ Y + X = X * X }}).
+    + eapply hoare_consequence_post.
+      * apply hoare_while. eapply hoare_seq.
+        -- apply hoare_asgn.
+        -- eapply hoare_consequence_pre.
+           ++ apply hoare_asgn.
+           ++ unfold assert_implies, assertion_sub, t_update.
+              intros st [[Hpos Hproduct] _]. simpl in *. split; nia.
+      * unfold assert_implies. intros st [[Hpos Hproduct] Hguard]. simpl in *.
+        apply not_true_is_false in Hguard.
+        apply negb_false_iff in Hguard.
+        apply Nat.eqb_eq in Hguard.
+        assert (HX : st X = st Z + 1) by lia.
+        rewrite HX in Hproduct. nia.
+    + eapply hoare_consequence_pre.
+      * apply hoare_asgn.
+      * unfold assert_implies, assertion_sub, t_update.
+        intros st Hone. simpl in *. rewrite Hone. split; lia.
+  - eapply hoare_consequence_pre.
+    + apply hoare_asgn.
+    + unfold assert_implies, assertion_sub, t_update.
+      intros st _. reflexivity.
+Qed.
