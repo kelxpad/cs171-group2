@@ -271,15 +271,18 @@ as the proposition not_equilibrium below.
 *)
 
 Definition not_equilibrium (s : strategy) (u : player -> strategy -> nat) : Prop :=
-(* A profitable deviation must keep the other player's action fixed.
-   Conjunctions are needed here instead of the template's implications. 
-   TODO: Consult with Sir if this is the right approach as the template was changed to solve it.
-   change from -> to /\
-*)
-exists (s' : strategy), 
-(get_action p2 s = get_action p2 s' /\ (u p1 s' <=? u p1 s) = false)
+    equilibrium s u -> False.
+
+(* Original 2.f template expression
+exists (s' : strategy),
+(get_action p2 s = get_action p2 s' -> (u p1 s' <=? u p1 s) = false)
 \/
-(get_action p1 s = get_action p1 s' /\ (u p2 s' <=? u p2 s) = false).
+(get_action p1 s = get_action p1 s' -> (u p2 s' <=? u p2 s) = false).
+
+If s' changes both players' actions, both premises are false, so the
+implications hold vacuously even for an equilibrium. The definition above
+directly negates equilibrium s u by requiring it to imply False.
+*)
 
 (*
 2.g (1pt). Prove Theorem gt3 which states that the strategy SILENT SILENT
@@ -288,9 +291,11 @@ is not an equilibrium given utility2.
 
 Theorem gt3 : not_equilibrium (actionpair silent silent) utility2.
 Proof.
-    unfold not_equilibrium.
-    exists (actionpair betray silent).
-    left. split; reflexivity.
+    unfold not_equilibrium, equilibrium.
+    intro Heq.
+    destruct (Heq (actionpair betray silent)) as [Hp1 _].
+    pose proof (Hp1 eq_refl) as Hcomparison.
+    discriminate Hcomparison.
 Qed.
 
 
@@ -419,13 +424,14 @@ De Morgan's Law, which also cannot be proven using constructivist assumptions.
 Theorem logic4 : forall (P Q : Prop), 
   excluded_middle -> (P -> False) /\ (Q -> False) -> ((P \/ Q) -> False).
 Proof.
-    (* This direction of De Morgan's law is constructive, so the
-       supplied excluded_middle assumption is not needed. 
-     TODO: Consult with Sir if this is the right approach, because excluded_middle
-     was not used!*)
-    intros P Q HEM [HnotP HnotQ] [HP | HQ].
-    - apply HnotP. exact HP.
-    - apply HnotQ. exact HQ.
+    intros P Q HEM [HnotP HnotQ] Hor.
+    (* Excluded middle splits on P and supplies HnotP' in the second case.
+       The original HnotP and HnotQ suffice if we split Hor directly. *)
+    destruct (HEM P) as [HP | HnotP'].
+    - exact (HnotP HP).
+    - destruct Hor as [HP | HQ].
+      + exact (HnotP' HP).
+      + exact (HnotQ HQ).
 Qed.
 
 
