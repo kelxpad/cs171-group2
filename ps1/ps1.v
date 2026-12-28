@@ -773,36 +773,58 @@ Proof.
   unfold peanoax5. apply mult_n_1.
 Qed.
 
-(* TODO: finish item 7
 Theorem natpax6 : peanoax6 nat mult plus (S O) S.
 Proof.
+  unfold peanoax6. intros x y.
+  symmetry. apply mult_n_Sm.
 Qed.
 
 Theorem natpax7 : peanoax7 nat le plus.
 Proof.
+  unfold peanoax7. intros x y. split.
+  - intro Hle. induction Hle as [| y Hle IH].
+    + exists 0. symmetry. apply add_0_r.
+    + destruct IH as [n Hsum].
+      exists (S n). rewrite Hsum. apply plus_n_Sm.
+  - intros [n Hsum]. subst y.
+    induction n as [| n IH].
+    + rewrite add_0_r. apply le_n.
+    + rewrite <- plus_n_Sm. apply le_S. exact IH.
 Qed.
 
 Theorem natpax8 : peanoax8 nat O S.
 Proof.
+  unfold peanoax8. intros _ P [Hzero Hstep].
+  exact (nat_ind P Hzero Hstep).
 Qed.
 
 (*
 7.d (1pt). Prove Theorem natisapeanomodel which states that nat is a model of the Peano Axioms.
 *)
 
-Theorem natisapeanomodel : isapeanomodel nat O (S O) S plus mult le .
-      
+Theorem natisapeanomodel : isapeanomodel nat O (S O) S plus mult le.
+Proof.
+  unfold isapeanomodel. repeat apply conj.
+  - exact natpax1.
+  - exact natpax2.
+  - exact natpax3.
+  - exact natpax4.
+  - exact natpax5.
+  - exact natpax6.
+  - exact natpax7.
+  - exact natpax8.
+Qed.
 
 (*
 7.e (1pt). The Axiom groupaxone is one of the axioms of Group Theory. Define the proposition
 notgroupaxone which is the negation of groupaxone.
 *)
 
-Definition groupaxone (X : Type) (o : X) (p : X -> X -> X) : Prop := 
-forall (x : X), exists (y : X), p x y = o.
+Definition groupaxone (X : Type) (o : X) (p : X -> X -> X) : Prop :=
+  forall (x : X), exists (y : X), p x y = o.
 
-Definition notgroupaxone (X : Type) (o : X) (p : X -> X -> X) : Prop := 
-(*write your answer here*)
+Definition notgroupaxone (X : Type) (o : X) (p : X -> X -> X) : Prop :=
+  groupaxone X o p -> False.
 
 
 (*
@@ -811,7 +833,11 @@ so that nat is not a model of Group Theory.
 *)
 
 Theorem natisnotagroup : notgroupaxone nat O plus.
-*)
+Proof.
+  unfold notgroupaxone, groupaxone. intro Hinverse.
+  destruct (Hinverse (S O)) as [y Hsum].
+  discriminate Hsum.
+Qed.
 
 
 
