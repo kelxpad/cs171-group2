@@ -20,7 +20,7 @@
 
 #let bycases(..cases) = enum(
   numbering: (..nums) => strong[Case #numbering("1.1", ..nums):],
-  ..cases.pos().map(enum.item),
+  ..cases.pos()//.map(enum.item),
 )
 
 #let missingfig(content) = {

@@ -98,6 +98,8 @@
 #include "src/p05_conclusion.typ"
 #include "src/p06_references.typ"
 
+// appendices of file dumps
+/*
 #pagebreak()
 
 #show: appendix.with(title: "Appendices")
@@ -106,3 +108,4 @@
 #show figure: set block(breakable: true)
 
 #include "src/p07_appendix.typ"
+// */

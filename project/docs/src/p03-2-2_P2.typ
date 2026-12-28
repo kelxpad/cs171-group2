@@ -20,35 +20,15 @@ First, we prove the left side of the property.
 // TODO: explain proof
 #missingfig[]
 
-With this, we prove the biconditional. A similar proof is done in Rocq (see
-@p2-l-proof).
-
-#listing(
-  proofs-main(
-    ranges: (
-      (135, 145),
-    ),
-  ),
-  caption: [Rocq proof for the first part of *Property 2* in `main.v`.],
-  ref: "p2-l-proof",
-)
+With this, we prove the biconditional. A similar proof is done in Rocq
+in the `better_lex_lt` theorem (`main.v`, Line 135).
 
 Next, we prove the right side of the property.
 
 // TODO: explain proof
 #missingfig[]
 
-With this, we prove the implication. A similar proof is done in Rocq (see
-@p2-r-proof).
-
-#listing(
-  proofs-main(
-    ranges: (
-      (179, 190),
-    ),
-  ),
-  caption: [Rocq proof for the second part of *Property 2* in `main.v`.],
-  ref: "p2-r-proof",
-)
+With this, we prove the implication. A similar proof is done in Rocq in the
+`select_priority_minimum` (`main.v`, Line 179).
 
 With both these parts, we have proven #link(<property-2>)[*Property 2*].

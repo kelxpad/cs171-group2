@@ -9,20 +9,8 @@ $ valid(s) and currproc(s, p) and burst(p) = 0 ==> exists s', s step_exit s' $
 // TODO: explain proof
 #missingfig[]
 
-Thus, we prove the implication. A similar proof is done in Rocq (see
-\@p7-a-proof).
-
-// TODO: insert code block
-#missingfig[]
-//#listing(
-//  proofs-main(
-//    ranges: (
-//      (0, 0),
-//    ),
-//  ),
-//  caption: [Rocq proof for the first part of *Property 7* in `main.v`.],
-//  ref: "p7-a-proof",
-//)
+Thus, we prove the implication. A similar proof is done in Rocq in the `\@p7-a`
+theorem (`main.v`, Line \@p7-a-proof).
 
 The resulting state of such an exit transition must satisfy
 
@@ -39,20 +27,8 @@ $
 // TODO: explain proof
 #missingfig[]
 
-Thus, we prove the implication. A similar proof is done in Rocq (see
-\@p7-b-proof).
-
-// TODO: insert code block
-#missingfig[]
-//#listing(
-//  proofs-main(
-//    ranges: (
-//      (0, 0),
-//    ),
-//  ),
-//  caption: [Rocq proof for the second part of *Property 7* in `main.v`.],
-//  ref: "p7-b-proof",
-//)
+Thus, we prove the implication. A similar proof is done in Rocq in the `\@p7-b`
+theorem (`main.v`, Line \@p7-b-proof).
 
 For any such dispatch with $select(proctable(s)) = p$, the resulting system
 must execute the selected process.

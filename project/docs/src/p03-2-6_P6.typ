@@ -13,20 +13,8 @@ $
 // TODO: explain proof
 #missingfig[]
 
-Thus, we prove the implication. A similar proof is done in Rocq (see
-\@p6-a-proof).
-
-// TODO: insert code block
-#missingfig[]
-//#listing(
-//  proofs-main(
-//    ranges: (
-//      (0, 0),
-//    ),
-//  ),
-//  caption: [Rocq proof for the first part of *Property 6* in `main.v`.],
-//  ref: "p6-a-proof",
-//)
+Thus, we prove the implication. A similar proof is done in Rocq in the `\@p6-a`
+theorem (`main.v`, Line \@p6-a-proof).
 
 Furthermore, the current process remains the same, the system clock advances by
 one tick, and all other processes retain their original records.
@@ -39,19 +27,7 @@ $
 // TODO: explain proof
 #missingfig[]
 
-Thus, we prove the implication. A similar proof is done in Rocq (see
-\@p6-b-proof).
-
-// TODO: insert code block
-#missingfig[]
-//#listing(
-//  proofs-main(
-//    ranges: (
-//      (0, 0),
-//    ),
-//  ),
-//  caption: [Rocq proof for the second part of *Property 6* in `main.v`.],
-//  ref: "p6-b-proof",
-//)
+Thus, we prove the implication. A similar proof is done in Rocq in the `\@p6-b`
+theorem (`main.v`, Line \@p6-b-proof).
 
 With this, we have proven #link(<property-6>)[*Property 6*].

@@ -48,35 +48,15 @@ We look at the two cases for $procs_RUNNABLE (P)$:
   ],
 )
 
-With this, we prove the biconditional. A similar proof is done in Rocq (see
-@p1-l-proof).
-
-#listing(
-  proofs-main(
-    ranges: (
-      (16, 23),
-    ),
-  ),
-  caption: [Rocq proof for the first part of *Property 1* in `main.v`.],
-  ref: "p1-l-proof",
-)
+With this, we prove the biconditional. A similar proof is done in Rocq
+in the `select_none` theorem (`main.v`, Line 16).
 
 Next, we prove the right side of the property.
 
 // TODO: explain proof
 #missingfig[]
 
-With this, we prove the implication. A similar proof is done in Rocq (see
-@p1-r-proof).
-
-#listing(
-  proofs-main(
-    ranges: (
-      (121, 130),
-    ),
-  ),
-  caption: [Rocq proof for the second part of *Property 1* in `main.v`.],
-  ref: "p1-r-proof",
-)
+With this, we prove the implication. A similar proof is done in Rocq in the
+`select_best` theorem (`main.v`, Line 121).
 
 With both these parts, we have proven #link(<property-1>)[*Property 1*].
