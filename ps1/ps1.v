@@ -6,6 +6,12 @@ solution codes Basics.v, Lists.v, Logic.v.
 
 Afterwards, make and compile Basics.v, Lists.v, Logic.v,
 so that you can import functions / theorems defined there.
+
+^^(original instructions)
+Addendum:
+Make and compile the following sequentially to settle dependencies for Lists.v and Logic.v:
+Basics.v -> Induction.v -> Lists.v -> Poly.v -> Tactics.v -> Logic.v -> ps1.v
+
 *)
 
 From LF Require Export Basics.
