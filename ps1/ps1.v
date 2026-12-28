@@ -712,13 +712,13 @@ Definition peanoax2 (X : Type) (f : X -> X) : Prop :=
   forall (x y: X), (f x = f y) -> (x = y).
 
 Definition peanoax3 (X : Type) (p : X -> X -> X) (z : X) (f : X -> X) : Prop :=
-  forall (x: X), (p x z = f x) -> True.
+  forall (x : X), p x z = f x.
 
 Definition peanoax4 (X : Type) (p : X -> X -> X) (f : X -> X) : Prop :=
-  forall (x y: X), (p x (f y) = f (p x y)) -> True.
+  forall (x y : X), p x (f y) = f (p x y).
 
-Definition peanoax5 (X : Type) (m : X -> X -> X) (z : X) : Prop := 
-  forall (x: X), (m x z = x) -> True.
+Definition peanoax5 (X : Type) (m : X -> X -> X) (z : X) : Prop :=
+  forall (x : X), m x z = x.
 
 Definition peanoax6 (X : Type) (m : X -> X -> X) (p : X -> X -> X) (z : X) (f : X -> X) : Prop := 
   forall (x y : X), m x (f y) = p (m x y) x.
@@ -758,17 +758,19 @@ Qed.
 
 Theorem natpax3 : peanoax3 nat plus (S O) S.
 Proof.
-  unfold peanoax3. reflexivity.
+  unfold peanoax3. intro x.
+  rewrite <- plus_n_Sm, add_0_r. reflexivity.
 Qed.
 
 Theorem natpax4 : peanoax4 nat plus S.
 Proof.
-  unfold peanoax4. reflexivity.
+  unfold peanoax4. intros x y.
+  symmetry. apply plus_n_Sm.
 Qed.
 
 Theorem natpax5 : peanoax5 nat mult (S O).
 Proof.
-  unfold peanoax5. reflexivity.
+  unfold peanoax5. apply mult_n_1.
 Qed.
 
 (* TODO: finish item 7
