@@ -378,3 +378,79 @@ Proof.
   - apply reachable_valid. exact Hreachable.
   - exact Hstep.
 Qed.
+(* P6: a run step deducts exactly one tick from the running process's
+   remaining burst, advances the clock by one tick, and changes nothing else. *)
+
+Definition run_step (s s': system): Prop :=
+  exists p: proc,
+    is_running s p
+    /\ has_burst p
+    /\ s' =
+       {| proctable := update_proclist (proctable s) (pid p) (set_burst ((remaining_burst p) - 1))
+        ; current_process := some (pid p)
+        ; tick := ((tick s) + 1)
+        |}.
+
+Lemma run_step_is_step:
+  forall (s s': system),
+    run_step s s' -> step s s'.
+Proof.
+  intros s s' [p [Hrun [Hburst Hs']]].
+  subst s'. apply run; assumption.
+Qed.
+
+Lemma step_tick_is_run_step:
+  forall (s s': system),
+    step s s' -> tick s' <> tick s -> run_step s s'.
+Proof.
+  intros s s' Hstep Htick.
+  destruct Hstep as [st p Hidle Hselect Hin
+    | st p Hrun Hburst
+    | st p Hrun Hburst
+    | st p].
+  - exfalso. apply Htick. reflexivity.
+  - exists p. split; [exact Hrun |]. split; [exact Hburst | reflexivity].
+  - exfalso. apply Htick. reflexivity.
+  - exfalso. apply Htick. reflexivity.
+Qed.
+
+(* The second conjunct rules out truncated subtraction: a tick was
+   really deducted, since the burst before the step was positive. *)
+Theorem run_deducts_one_tick:
+  forall (s s': system) (p: proc),
+    valid_system s -> is_running s p -> run_step s s' ->
+    exists q: proc,
+      In q (proctable s')
+      /\ q = make_proc (pid p) (state p) (creation_tick p) (remaining_burst p - 1)
+      /\ remaining_burst q + 1 = remaining_burst p.
+Proof.
+  intros s s' p Hvalid [_ [Hin Hstate]] [r [[_ [Hrin Hrstate]] [Hburst Hs']]].
+  assert (Hsame: p = r) by
+    exact (running_process_unique s p r Hvalid Hin Hstate Hrin Hrstate).
+  subst r s'. destruct Hvalid as [Hunique _].
+  exists (set_burst (remaining_burst p - 1) p). split; [| split].
+  - apply update_proclist_target; assumption.
+  - reflexivity.
+  - unfold has_burst in Hburst. simpl. lia.
+Qed.
+
+Theorem run_preserves_rest:
+  forall (s s': system) (p: proc),
+    valid_system s -> is_running s p -> run_step s s' ->
+    current_process s' = current_process s
+    /\ tick s' = tick s + 1
+    /\ (forall q: proc,
+          In q (proctable s) -> pid q <> pid p -> In q (proctable s')).
+Proof.
+  intros s s' p [Hunique _] [Hcurrent _] [r [[Hrcurrent _] [_ Hs']]].
+  assert (Hpid: pid r = pid p) by congruence.
+  subst s'. cbn [proctable current_process tick].
+  split; [| split].
+  - symmetry. exact Hrcurrent.
+  - reflexivity.
+  - intros q Hq Hother.
+    rewrite update_proclist_map by exact Hunique.
+    apply in_map_iff. exists q. split; [| exact Hq].
+    rewrite Hpid. apply Nat.eqb_neq in Hother.
+    rewrite Hother. reflexivity.
+Qed.
