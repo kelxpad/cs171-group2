@@ -8,57 +8,57 @@ arrival of a process with a shorter burst cannot displace the running process.
 $ 
   valid(s) and currproc(s, p) \
   and (burst(p) > 0) and (s step s') \
-  ==> (exists q in proctable(s'), pid(q) = pid(p)) \
-  and currproc(s', q)
+  ==> exists q in proctable(s'), \
+  (pid(q) = pid(p) and currproc(s', q))
 $
 
-We look at each transition:
+Assume that $valid(s)$ holds and that $s step s'$. Applying the
+`step_preserves_valid_system` theorem #rocq-ref("step_preserves_valid_system")
+from #link(<property-4>)[*Property 4*] gives $valid(s')$.
+
+To prove `is_preserved` #rocq-ref("is_preserved"), let $p$ be any process
+such that $currproc(s, p)$ and $burst(p) > 0$. Thus, $current(s) = pid(p)$,
+$p in proctable(s)$, and $procstate(p) = RUNNING$.
+
+We first show that $current(s') = pid(p)$ by considering each transition.
 
 #bycases(
   [
     $s step_dispatch s'$
 
-    // TODO: check alignment with Rocq proof
-    Assume that the premises hold. For $s step_dispatch s'$ to exist, 
-    it must be the case that $current(s) = bot$. This contradicts the assumption
-    that $s$ has a currently running process $p$. Therefore, the antecedent is
-    false, which makes the implication true.
+    For $s step_dispatch s'$ to hold, we must have $current(s) = bot$.
+    This contradicts $current(s) = pid(p)$.
   ],
   [
     $s step_run s'$
 
-    // TODO: check alignment with Rocq proof
-    Assume that the premises hold. When we decrement the remaining burst of $p$
-    in $proctable(s')$ and increment the system tick $tick(s')$, no changes are
-    made to the current process, nor the process states and the identifiers in
-    the process table. Therefore, by the post-condition of the `dispatch` step,
-    there must be some process $q = (pid(p), procstate(p), creation(p), burst(p) - 1)$
-    in $proctable(s')$, and that $currproc(s', q)$ must hold, thus proving the
-    implication.
+    Let $r$ be the process that runs for one tick. Since $currproc(s, r)$
+    holds, $current(s) = pid(r)$. The `run` step sets $current(s') = pid(r)$.
+    Thus, $current(s') = current(s) = pid(p)$.
   ],
   [
     $s step_exit s'$
 
-    // TODO: check alignment with Rocq proof
-    Assume that the premises hold. For $s step_exit s'$ to exist, it
-    must be the case that $burst(p) = 0$. This contradicts the assumption
-    that $p$ must have a positive remaining burst. Therefore, the antecedent is
-    false, which makes the implication true.
+    Let $r$ be the exiting process. Then $currproc(s, r)$ holds and
+    $burst(r) = 0$. Thus, $p, r in proctable(s)$ and
+    $pid(p) = current(s) = pid(r)$. Since $valid(s)$ implies
+    $nodup(proctable(s))$, the `unique_pids_inj` lemma
+    #rocq-ref("unique_pids_inj") gives $p = r$. Hence, $burst(p) = 0$,
+    contradicting $burst(p) > 0$.
   ],
   [
     $s step_arrive s'$
 
-    // TODO: check alignment with Rocq proof
-    Assume that the premises hold. When we prepend
-    $p' = (|proctable(s)|, RUNNABLE, tick(s), b)$ to the process table, no change
-    is made to the process states nor the current running process. By the
-    post-condition of the `arrive` step, $proctable(s') = p' :: proctable(s)$.
-    By our assumption, since $s$ had a currently running process $p$, then
-    it should still exist in $proctable(s')$, thus proving the implication.
+    The `arrive` step leaves the current process identifier unchanged.
+    Thus, $current(s') = current(s) = pid(p)$.
   ],
 )
 
-A similar proof is done in Rocq in the `non_preemption` theorem
-#rocq-ref("non_preemption").
+We have thus shown that $current(s') = pid(p)$. Since $valid(s')$ holds,
+the second clause of `running_consistent` #rocq-ref("running_consistent")
+gives a process $q in proctable(s')$ such that $pid(q) = pid(p)$ and
+$procstate(q) = RUNNING$. Substituting $pid(q)$ for $pid(p)$ gives
+$current(s') = pid(q)$. Thus, $currproc(s', q)$ holds. This proves the
+`non_preemption` theorem #rocq-ref("non_preemption").
 
 With this, we have proven #link(<property-5>)[*Property 5*].
