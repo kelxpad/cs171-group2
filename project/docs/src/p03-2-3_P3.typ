@@ -1,55 +1,96 @@
 #import "common.typ": *
 
 ==== P3. Selection determinism. <property-3>
-For a nonempty candidate set and distinct process identifiers, the minimum
-priority key identifies exactly one runnable process. Define the predicate
-$minimum(P, p)$ that holds when $p$ has the minimum priority key in a given list
-of processes $P$. That is,
+We define the predicate $nodup(P)$ to hold when the process identifiers in
+$P$ are distinct. That is, numbering the entries of $P$ from zero,
 
-$ minimum(P, p) <== p, q in procs_RUNNABLE (P), K(p) ltex K(q) $
+$ nodup(P) <==> (forall i, j in NN, i < j < |P| ==> pid(P_i) eq.not pid(P_j)) $
 
-We define the predicate $nodup(P)$ that holds when all process identifiers in a
-given list of processes $P$ are distinct. That is,
+In Rocq, this is expressed by `unique_pids` (`proc.v`, Line 45). We first show
+that if $nodup(P)$ holds, a nonempty candidate list has exactly one best
+process. That is,
 
-// TODO: find better formulation
-$ nodup(P) <== (forall i,j < |P|, i eq.not j ==> pid(P_i) eq.not pid(P_j)) $
+$
+  nodup(P) and procs_RUNNABLE (P) eq.not emptyset
+  ==> exists ! p, (p in procs_RUNNABLE (P) and isbest(P, p))
+$
 
-Then, for any process table with distinct process identifiers and at least one
-runnable process, there must exist a unique process $p$ with the minimum
-priority key in the list. That is,
+Assume that the premises hold. If $select(P) = bot$, then by
+#link(<property-1>)[*Property 1*], $procs_RUNNABLE (P) = emptyset$, a
+contradiction. Thus, $select(P) = p$ for some $p$. By `select_best`
+(`main.v`, Line 119), $p$ is runnable and satisfies $isbest(P, p)$. This
+proves existence.
 
-$ nodup(P) and procs_RUNNABLE (P) != emptyset ==> exists ! p, minimum(P, p) $
+For uniqueness, suppose that $q in procs_RUNNABLE (P)$ also satisfies
+$isbest(P, q)$. Applying $isbest(P, p)$ to $q$ and $isbest(P, q)$ to $p$ gives
 
-// TODO: check alignment with Rocq proof
-Assume that the premises hold. By what we have shown in
-#link(<property-1>)[*Property 1*], we know that
-$select(P) = bot <==> procs_RUNNABLE (P) = emptyset$. Thus, by our
-assumption, it must be the case that $select(P) = p$. We also know from
-#link(<property-2>)[*Property 2*] that $p$ must have the minimum priority key in
-$P$. Since we have that there are are no duplicate identifiers in $P$, $p$ is
-unique. Therefore, the implication holds.
+$ better(q, p) = "false" and better(p, q) = "false" $
 
-A similar proof is done in Rocq in the `minimum_priority_exists_unique` theorem
-(`main.v`, Line 212).
+If their remaining burst times differed, the process with the shorter burst
+would be preferred. With equal bursts, a difference in creation ticks would
+favor the process created earlier. Hence, their creation ticks are also equal.
+If their PIDs differed, the process with the lower PID would then be preferred.
+Thus, $pid(p) = pid(q)$, as shown in the `better_tie_pid` lemma
+(`main.v`, Line 133).
 
-We also say that if $Q$ is a permutation of $P$, denoted by the predicate
-$perm(P, Q)$, then the scheduling result must remain identical.
+By `candidates_spec` (`proc.v`, Line 180), $p, q in P$. Since $nodup(P)$ holds,
+`unique_pids_inj` (`proc.v`, Line 60) gives $p = q$. This proves the
+`minimum_priority_unique` lemma (`main.v`, Line 146).
 
-$ nodup(P) and perm(P, Q) ==> select(P) = select(Q) $
+Combining these results gives the `minimum_priority_exists_unique` theorem
+(`main.v`, Line 159).
 
-// TODO: check alignment with Rocq proof
-Assume that the premises hold. Suppose that we have $select(P) = p$ and
-$select(Q) = q$, meaning both $procs_RUNNABLE (P)$ and $procs_RUNNABLE (Q)$ are
-non-empty. By our assumption, $P$ and $Q$ are permutations of each other, and
-thus contain the same elements. We have shown earlier that there must be a
-unique minimum element in a process table with distinct process identifiers and
-at least one runnable process. By #link(<property-2>)[*Property 2*], we know
-that this minimum is what is chosen by `select`. Thus, it cannot be the case
-that $p eq.not q$, since that would mean that $P$ and $Q$ have different minimum
-processes when they have the same list of distinctly-identified elements.
-Therefore, $select(P)$ must be equal to $select(Q)$.
+#block(width: 100%, breakable: false)[
+  We write $perm(P, Q)$ when $Q$ is a permutation of $P$. We now show that
+  permuting the process table preserves the scheduling result.
 
-A similar proof is done in Rocq in the `select_permutation` property (`main.v`,
-Line 236).
+  $ nodup(P) and perm(P, Q) ==> select(P) = select(Q) $
+]
+
+Assume that the premises hold. By `candidates_spec`, a process belongs to the
+candidate list precisely when it belongs to the process table and its state
+is `RUNNABLE`. Since permuting the table preserves membership and the state of
+each process, we have, for any $r$,
+
+$ r in procs_RUNNABLE (P) <==> r in procs_RUNNABLE (Q) $
+
+This is the `candidates_permutation_in` lemma (`main.v`, Line 173). We now
+consider the four possible outcomes of the two selections.
+
+#bycases(
+  [
+    $select(P) = bot$ and $select(Q) = bot$.
+
+    The two results are equal.
+  ],
+  [
+    $select(P) = bot$ and $select(Q) = q$.
+
+    By #link(<property-1>)[*Property 1*], $procs_RUNNABLE (P) = emptyset$
+    and $q in procs_RUNNABLE (Q)$. Thus, $q in procs_RUNNABLE (P)$, a
+    contradiction.
+  ],
+  [
+    $select(P) = p$ and $select(Q) = bot$.
+
+    Similarly, $p in procs_RUNNABLE (P)$ implies $p in procs_RUNNABLE (Q)$,
+    contradicting $procs_RUNNABLE (Q) = emptyset$.
+  ],
+  [
+    $select(P) = p$ and $select(Q) = q$.
+
+    By `select_best`, $p in procs_RUNNABLE (P)$ and $isbest(P, p)$ hold.
+    Likewise, $q in procs_RUNNABLE (Q)$ and $isbest(Q, q)$ hold.
+
+    By `candidates_permutation_in`, $q in procs_RUNNABLE (P)$. Furthermore,
+    any $r in procs_RUNNABLE (P)$ also belongs to $procs_RUNNABLE (Q)$.
+    Thus, $isbest(Q, q)$ gives $better(r, q) = "false"$ for every such $r$,
+    so $isbest(P, q)$ holds. Applying `minimum_priority_unique` to $P$ gives
+    $p = q$.
+  ],
+)
+
+Therefore, $select(P) = select(Q)$, as shown in the `select_permutation`
+theorem (`main.v`, Line 184).
 
 With both these parts, we have proven #link(<property-3>)[*Property 3*].

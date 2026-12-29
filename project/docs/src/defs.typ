@@ -36,21 +36,18 @@
 // rocq functions
 #let select = math.op(math.mono("select"))
 #let better = math.op(math.mono("better"))
-
-// lexicographic comparators
-#let ltx = math.class("relation", math.attach(sym.lt, b: math.text("lex")))
-#let ltex = math.class("relation", math.attach(sym.lt.eq, b: math.text("lex")))
+#let best = math.op(math.mono("best"))
 
 // predicates
 // NOTE: regarding usage,
 //       - $currproc(s, p)$ from $A(s, p)$
-//       - $minimum(P, p)$ from $M(P, p)$
+//       - $isbest(P, p)$ from the Rocq predicate is_best
 //       - $nodup(P)$ from $op("NoDup")(P)$, although definition was changed
 //         to refer to process identifiers on its own
 //       - $perm(P, Q)$ from $op("Perm")(P, Q)$
 //       - $valid(s)$ from $V(s)$
 #let currproc = math.op("IsCurrentRunningProcess")
-#let minimum = math.op("IsMinimum")
+#let isbest = math.op("IsBest")
 #let nodup = math.op("HasNoDuplicates")
 #let perm = math.op("IsPerm")
 #let valid = math.op("IsValidState")

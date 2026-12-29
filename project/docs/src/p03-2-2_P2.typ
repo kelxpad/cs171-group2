@@ -1,34 +1,68 @@
 #import "common.typ": *
 
 ==== P2. Scheduling priority correctness. <property-2>
-The priority key of a process is
+We now show that no runnable process is preferred to the process selected by
+the scheduler. We define the predicate $isbest(P, p)$, represented in Rocq by
+`is_best` (`main.v`, Line 28), as follows.
 
-$ K(p) = (burst(p), creation(p), pid(p)) $
+$ isbest(P, p) <==> (forall q in procs_RUNNABLE (P), better(q, p) = "false") $
 
-Keys are ordered lexicographically in increasing order of remaining burst time,
-creation tick, and process identifier. The comparison function must agree with
-this ordering, and the selection must minimize the priority key among runnable
-processes.
+Thus, we wish to prove that
 
-$
-  (better(p, q) = "true" <==> K(p) ltx K(q)) 
-  and (select(P) = p ==> forall q in procs_RUNNABLE (P), K(p) ltex K(q)) \
-$
+$ select(P) = p ==> isbest(P, p) $
 
-First, we prove the left side of the property.
+#block(width: 100%, breakable: false)[
+  We first prove the `best_minimum` lemma (`main.v`, Line 86). For any $b$ and $L$,
 
-// TODO: explain proof
-#missingfig[]
+  $ q in (b :: L) ==> better(q, best(b, L)) = "false" $
+]
 
-With this, we prove the biconditional. A similar proof is done in Rocq
-in the `better_lex_lt` theorem (`main.v`, Line 135).
+We proceed by structural induction on $L$. If $L$ is empty, then $q = b$ and
+$best(b, L) = b$. Since no process is preferred to itself, $better(b, b) =
+"false"$ by the `better_irreflexivity` lemma (`main.v`, Line 70).
 
-Next, we prove the right side of the property.
+For the inductive step, let $L = a :: T$ and $r = best(b, a :: T)$. Assume
+that the lemma holds for $T$ with any initial candidate $b$ and any process
+$q$. Since $q in (b :: a :: T)$, we consider the following cases.
 
-// TODO: explain proof
-#missingfig[]
+#bycases(
+  [
+    $q = b$.
 
-With this, we prove the implication. A similar proof is done in Rocq in the
-`select_priority_minimum` (`main.v`, Line 179).
+    If $better(a, b) = "true"$, then $r = best(a, T)$. Suppose that $b$ is
+    preferred to $r$. By the `better_transitivity` lemma (`main.v`, Line 46),
+    $a$ would also be preferred to $r$. This contradicts the induction
+    hypothesis applied to $a in (a :: T)$. Thus, $better(b, r) = "false"$.
 
-With both these parts, we have proven #link(<property-2>)[*Property 2*].
+    Otherwise, $r = best(b, T)$, and the induction hypothesis applied to
+    $b in (b :: T)$ gives $better(b, r) = "false"$.
+  ],
+  [
+    $q = a$.
+
+    If $better(a, b) = "true"$, then $r = best(a, T)$, so the result follows
+    from the induction hypothesis applied to $a in (a :: T)$.
+
+    Otherwise, $r = best(b, T)$. We have $better(a, b) = "false"$ and, by the
+    induction hypothesis, $better(b, r) = "false"$. Thus, $better(a, r) =
+    "false"$ by the `not_better_transitivity` lemma (`main.v`, Line 58).
+  ],
+  [
+    $q in T$.
+
+    Since $q$ belongs to both $a :: T$ and $b :: T$, the induction hypothesis
+    gives $better(q, r) = "false"$ in either recursive call.
+  ],
+)
+
+This proves the lemma. In Rocq, the three comparison lemmas used above follow
+by expanding `better` and rewriting the Boolean tests as comparisons of natural
+numbers.
+
+Now, suppose that $select(P) = p$. As in #link(<property-1>)[*Property 1*],
+the candidate list is of the form $b :: L$ and $p = best(b, L)$. Applying
+`best_minimum` to each runnable process $q$ gives $better(q, p) = "false"$.
+Thus, $isbest(P, p)$ holds. This is the second conjunct of the `select_best`
+theorem (`main.v`, Line 119).
+
+With this, we have proven #link(<property-2>)[*Property 2*].
