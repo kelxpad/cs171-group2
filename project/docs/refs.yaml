@@ -20,3 +20,10 @@ fatima-2026:
         title: "2026 6th International Conference on Digital Futures and Transformative Technologies (ICoDT2)" 
         date: 2026
 
+project-guidelines:
+    type: reference
+    title: "CS 171 Project Guidelines"
+    author:
+        - "Labao, Alfonso"
+    date: 2026
+    url: "https://uvle.upd.edu.ph/pluginfile.php/259998/mod_resource/content/1/Project%20Guidelines.pdf"
