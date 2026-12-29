@@ -378,6 +378,7 @@ Proof.
   - apply reachable_valid. exact Hreachable.
   - exact Hstep.
 Qed.
+
 (* P6: a run step deducts exactly one tick from the running process's
    remaining burst, advances the clock by one tick, and changes nothing else. *)
 
@@ -453,4 +454,132 @@ Proof.
     apply in_map_iff. exists q. split; [| exact Hq].
     rewrite Hpid. apply Nat.eqb_neq in Hother.
     rewrite Hother. reflexivity.
+Qed.
+
+(* P7: a running process with no burst left can exit, and an idle processor
+   can dispatch whenever a runnable process exists. *)
+
+Definition exit_step (s s': system): Prop :=
+  exists p: proc,
+    is_running s p
+    /\ ~(has_burst p)
+    /\ s' =
+       {| proctable := update_proclist (proctable s) (pid p) (set_state ZOMBIE)
+        ; current_process := none
+        ; tick := tick s
+        |}.
+
+Definition dispatch_step (s s': system): Prop :=
+  exists p: proc,
+    current_process s = none
+    /\ select (proctable s) = some p
+    /\ In p (proctable s)
+    /\ s' =
+       {| proctable := update_proclist (proctable s) (pid p) (set_state RUNNING)
+        ; current_process := some (pid p)
+        ; tick := tick s
+        |}.
+
+Lemma exit_step_is_step:
+  forall (s s': system),
+    exit_step s s' -> step s s'.
+Proof.
+  intros s s' [p [Hrun [Hburst Hs']]].
+  subst s'. apply exit; assumption.
+Qed.
+
+Lemma dispatch_step_is_step:
+  forall (s s': system),
+    dispatch_step s s' -> step s s'.
+Proof.
+  intros s s' [p [Hidle [Hselect [Hin Hs']]]].
+  subst s'. apply dispatch; assumption.
+Qed.
+
+Lemma step_to_idle_is_exit_step:
+  forall (s s': system),
+    step s s' -> current_process s <> none -> current_process s' = none ->
+    exit_step s s'.
+Proof.
+  intros s s' Hstep Hbusy Hidle'.
+  destruct Hstep as [st p Hidle Hselect Hin
+    | st p Hrun Hburst
+    | st p Hrun Hburst
+    | st p].
+  - discriminate Hidle'.
+  - discriminate Hidle'.
+  - exists p. split; [exact Hrun |]. split; [exact Hburst | reflexivity].
+  - simpl in Hidle'. contradiction.
+Qed.
+
+Lemma step_from_idle_is_dispatch_step:
+  forall (s s': system),
+    step s s' -> current_process s = none -> current_process s' <> none ->
+    dispatch_step s s'.
+Proof.
+  intros s s' Hstep Hidle Hbusy'.
+  destruct Hstep as [st p Hnone Hselect Hin
+    | st p Hrun Hburst
+    | st p Hrun Hburst
+    | st p].
+  - exists p. repeat split; assumption.
+  - destruct Hrun as [Hcurrent _]. congruence.
+  - exfalso. apply Hbusy'. reflexivity.
+  - simpl in Hbusy'. contradiction.
+Qed.
+
+Theorem exit_enabled:
+  forall (s: system) (p: proc),
+    is_running s p -> remaining_burst p = 0 ->
+    exists s': system, exit_step s s'.
+Proof.
+  intros s p Hrun Hzero.
+  eexists. exists p. split; [exact Hrun |]. split.
+  - unfold has_burst. lia.
+  - reflexivity.
+Qed.
+
+Theorem exit_makes_zombie:
+  forall (s s': system) (p: proc),
+    valid_system s -> is_running s p -> exit_step s s' ->
+    current_process s' = none
+    /\ exists q: proc,
+         In q (proctable s') /\ pid q = pid p /\ state q = ZOMBIE.
+Proof.
+  intros s s' p [Hunique _] [Hcurrent _] [r [[Hrcurrent [Hrin _]] [_ Hs']]].
+  assert (Hpid: pid r = pid p) by congruence.
+  subst s'. cbn [proctable current_process].
+  split; [reflexivity |].
+  exists (set_state ZOMBIE r). split; [| split].
+  - apply update_proclist_target; assumption.
+  - exact Hpid.
+  - reflexivity.
+Qed.
+
+Theorem dispatch_enabled:
+  forall s: system,
+    current_process s = none -> candidates (proctable s) <> [] ->
+    exists s': system, dispatch_step s s'.
+Proof.
+  intros s Hidle Hnonempty.
+  destruct (select (proctable s)) as [|p] eqn:Hselect.
+  - apply select_none in Hselect. contradiction.
+  - destruct (select_best (proctable s) p Hselect) as [Hcandidate _].
+    apply candidates_spec in Hcandidate. destruct Hcandidate as [Hin _].
+    eexists. exists p. split; [exact Hidle |].
+    split; [exact Hselect |]. split; [exact Hin | reflexivity].
+Qed.
+
+Theorem dispatch_runs_selected:
+  forall (s s': system) (p: proc),
+    valid_system s -> select (proctable s) = some p -> dispatch_step s s' ->
+    exists q: proc, pid q = pid p /\ is_running s' q.
+Proof.
+  intros s s' p [Hunique _] Hselect [r [_ [Hrselect [Hrin Hs']]]].
+  assert (Hsame: r = p) by congruence.
+  subst r s'. exists (set_state RUNNING p).
+  split; [reflexivity |].
+  unfold is_running. cbn [proctable current_process].
+  split; [reflexivity |]. split; [| reflexivity].
+  apply update_proclist_target; assumption.
 Qed.
