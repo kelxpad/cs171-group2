@@ -4,14 +4,17 @@
 We define the predicate $nodup(P)$ to hold when the process identifiers in
 $P$ are distinct. That is, numbering the entries of $P$ from zero,
 
-$ nodup(P) <==> (forall i, j in NN, i < j < |P| ==> pid(P_i) eq.not pid(P_j)) $
+$
+  nodup(P)  \
+  <==> (forall i, j in NN, i < j < |P| ==> pid(P_i) eq.not pid(P_j))
+$
 
 In Rocq, this is expressed by `unique_pids` #rocq-ref("unique_pids"). We first show
 that if $nodup(P)$ holds, a nonempty candidate list has exactly one best
 process. That is,
 
 $
-  nodup(P) and procs_RUNNABLE (P) eq.not emptyset
+  nodup(P) and procs_RUNNABLE (P) eq.not emptyset \
   ==> exists ! p, (p in procs_RUNNABLE (P) and isbest(P, p))
 $
 
@@ -45,7 +48,10 @@ Combining these results gives the `minimum_priority_exists_unique` theorem
   We write $perm(P, Q)$ when $Q$ is a permutation of $P$. We now show that
   permuting the process table preserves the scheduling result.
 
-  $ nodup(P) and perm(P, Q) ==> select(P) = select(Q) $
+  $
+    nodup(P) and perm(P, Q) \
+    ==> select(P) = select(Q)
+  $
 ]
 
 Assume that the premises hold. By `candidates_spec`, a process belongs to the

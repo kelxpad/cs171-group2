@@ -4,3 +4,19 @@ project-specs:
     author:
         - "CS 140 26.1 Team"
     date: 2026-10-22
+
+fatima-2026:
+    type: article
+    title: "A Comparative Formal Verification Framework for General-Purpose CPU Scheduling in Rocq" 
+    author:
+        - "Fatima, Arooj"
+        - "Minhas, Saad Saghir"
+        - "Rashid, Adnan"
+    page-range: 110-115
+    serial-number:
+        doi: "10.1109/ICoDT272199.2026.11852199"
+    parent:
+        type: proceedings
+        title: "2026 6th International Conference on Digital Futures and Transformative Technologies (ICoDT2)" 
+        date: 2026
+

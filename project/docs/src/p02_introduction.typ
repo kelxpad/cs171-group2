@@ -2,21 +2,18 @@
 
 = Introduction
 
-CS 140, the operating systems course at the University of the Philippines
-Diliman, uses `xv6`, a Unix-like teaching operating system, in its laboratory
-exercises. One of the fundamental responsibilities of an operating system is CPU
+One of the fundamental responsibilities of an operating system is CPU
 scheduling, which determines how processor time is allocated among runnable
-processes. The default scheduler in `xv6` follows the Round Robin (RR) policy,
-which allocates CPU time cyclically among runnable processes.
+processes. In a small teaching operating system such as `xv6`, a simple
+scheduling policy is employed: a Round Robin (RR) policy which allocates CPU
+time cyclically among runnable processes.
 
-Project 1 of CS 140 requires students to extend `xv6` with a modified Shortest
-Time to Completion First (STCF) scheduler, progressively introducing
-preemption, starvation mitigation, and two-tier group scheduling. This study
-focuses on Phase 1 of the project @project-specs[Sec. 4.1.1], which implements
-a non-preemptive form of STCF, effectively Shortest Job First (SJF). At each
-scheduling decision, the scheduler selects the runnable process with the
-shortest remaining burst time, breaking ties by earlier creation time and then
-by lower process identifier (PID).
+Project 1 of the CS 140 course requires students to extend `xv6`'s scheduler,
+progressively introducing more functionality. This study focuses on Phase 1 of
+the project @project-specs[Sec. 4.1.1], which implements what is essentially a
+Shortest Job First (SJF) scheduler. At each scheduling decision, the scheduler
+selects the runnable process with the shortest remaining burst time, breaking
+ties by earlier creation time and then by lower process identifier (PID).
 
 Establishing the correctness of the scheduler requires reasoning about process
 selection as well as changes to the process table during execution. We formalize

@@ -16,7 +16,7 @@ process identifier, creation tick, and remaining burst time are represented by
 natural numbers, while the state takes from the `procstate` values enumerated by
 `xv6`. That is,
 
-$ procstate(p) in {UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE} $
+$ {UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE} $
 
 For the purposes of this paper, we will only focus on the subset 
 ${RUNNABLE, RUNNING, ZOMBIE}$ as the other process states are not relevant or
@@ -57,7 +57,10 @@ We define the predicate $currproc(s, p)$ that holds when $p$ is in the set of
 `RUNNING` processes in $s$. and the identifier of the current running process of
 $s$ matches that of $p$. That is,
 
-$ currproc(s, p) <== (p in procs_RUNNING (proctable(s)) and current(s) = pid(p)) $ 
+$ 
+  currproc(s, p)  \
+  <== (p in procs_RUNNING (proctable(s)) and current(s) = pid(p))
+$ 
 
 An equivalent predicate `is_running` is defined in Rocq #rocq-ref("is_running").
 

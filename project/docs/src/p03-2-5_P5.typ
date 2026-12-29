@@ -6,8 +6,10 @@ burst retains the processor across a system transition. In particular, the
 arrival of a process with a shorter burst cannot displace the running process.
 
 $ 
-  valid(s) and currproc(s, p) and burst(p) > 0 and s step s' \
-  ==> exists q in proctable(s'), pid(q) = pid(p) and currproc(s', q)
+  valid(s) and currproc(s, p) \
+  and (burst(p) > 0) and (s step s') \
+  ==> (exists q in proctable(s'), pid(q) = pid(p)) \
+  and currproc(s', q)
 $
 
 We look at each transition:

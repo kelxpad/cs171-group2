@@ -6,8 +6,9 @@ the updated process record must exist in the resulting table with exactly
 one tick deducted from its remaining burst.
 
 $ 
-  valid(s) and currproc(s, p) and s step_run s' \
-  ==> exists q in proctable(s'), q = (pid(p), procstate(p), creation(p), burst(p) - 1)
+  valid(s) and currproc(s, p) \
+  and (s step_run s') \
+  ==> (exists q in proctable(s'), q = (pid(p), procstate(p), creation(p), burst(p) - 1))
 $
 
 // TODO: explain proof
@@ -20,8 +21,8 @@ Furthermore, the current process remains the same, the system clock advances by
 one tick, and all other processes retain their original records.
 
 $
-  current(s') = current(s) and tick(s') = tick(s) + 1 \
-  and forall q in proctable(s), pid(q) != pid(p) ==> q in proctable(s') \
+  (current(s') = current(s)) and (tick(s') = tick(s) + 1) \
+  and (forall q in proctable(s), pid(q) != pid(p) ==> q in proctable(s')) \
 $
 
 // TODO: explain proof

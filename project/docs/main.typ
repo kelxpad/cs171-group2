@@ -24,17 +24,24 @@
 
 #show: article.with(
   lang: "en",
-  page-margins: 1in,
+  page-margins: 0.5in,
   par-first-line-indent: 0em,
   par-spacing: 1em,
   heading-numbering: hnf,
+  cols: 1,
 )
 
-#maketitle(
-  title: [CS 171 --- Verification of a Shortest-Job-First Scheduler],
-  authors: ("D.S. Flores", "K.F. Padilla", "H.J. Vicencio"),
-  date: datetime(year: 2026, month: 12, day: 25).display("[day] [month repr:long] [year]"),
-)
+#place(
+  top + center,
+  scope: "parent",
+  float: true,
+)[
+  #maketitle(
+    title: [CS 171 --- Verification of a Shortest-Job-First Scheduler],
+    authors: ("D.S. Flores", "K.F. Padilla", "H.J. Vicencio"),
+    date: datetime(year: 2026, month: 12, day: 25).display("[day] [month repr:long] [year]"),
+  )
+]
 
 // inline headings for property titles
 #show heading.where(level: 4): it => context {
@@ -91,7 +98,10 @@
 #set enum(spacing: 1em)
 #set list(spacing: 1em)
 
-#include "src/p01_abstract.typ"
+#abstract[
+  #include "src/p01_abstract.typ"
+]
+
 #include "src/p02_introduction.typ"
 #include "src/p03_property_specification.typ"
 #include "src/p04_results_and_discussion.typ"

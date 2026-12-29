@@ -1,3 +1,3 @@
 #import "common.typ": *
 
-= Abstract
+

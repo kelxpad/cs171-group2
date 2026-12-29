@@ -4,12 +4,12 @@
 We define the predicate $valid(s)$ to hold when the following conditions are satisfied:
 
 + Process identifiers are distinct and bounded by the table length.
-  $ nodup(proctable(s)) and forall p in proctable(s), pid(p) < |proctable(s)|. $
+  $ nodup(proctable(s)) and (forall p in proctable(s), pid(p) < |proctable(s)|). $
 
 + The processor is either idle with an empty set of running processes, or
   occupied by exactly one running process whose identifier matches $current(s)$.
   $ 
-    (current(s) = bot and procs_RUNNING (proctable(s)) = emptyset) 
+    (current(s) = bot and procs_RUNNING (proctable(s)) = emptyset) \
     or (exists p in proctable(s), current(s) = pid(p) and procs_RUNNING (proctable(s)) = {p})
   $
 
