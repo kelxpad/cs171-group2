@@ -22,14 +22,14 @@ For the purposes of this paper, we will only focus on the subset
 ${RUNNABLE, RUNNING, ZOMBIE}$ as the other process states are not relevant or
 used in our models and properties.
 
-In Rocq, this tuple is represented using a record type `proc` (`proc.v`, Line
-21). We also have some helper functions and lemmas, such as
+In Rocq, this tuple is represented using a record type `proc` #rocq-ref("proc").
+We also have some helper functions and lemmas, such as
 
-- `make_proc` (`proc.v`, Line 28) and the corresponding `$( p ; s ; c ; b )`
-  notation (`proc.v`, Line 35) for creating new processes
-- `set_state` (`proc.v`, Line 37) and `set_burst` (`proc.v`, Line 40) helpers
-  for "modifying" a process record
-- `proclist` type alias (`proc.v`, Line 43) for a list of `proc`s
+- `make_proc` #rocq-ref("make_proc") and the corresponding `$( p ; s ; c ; b )`
+  notation #rocq-ref("$( w ; x ; y ; z )") for creating new processes
+- `set_state` #rocq-ref("set_state") and `set_burst` #rocq-ref("set_burst")
+  helpers for "modifying" a process record
+- `proclist` type alias #rocq-ref("proclist") for a list of `proc`s
 
 === System Model <model-sys>
 
@@ -42,7 +42,7 @@ where $proctable(s)$ is the process table, a finite list of processes;
 $current(s)$ is the identifier of the currently executing process, or $bot$ if
 the processor is idle; and $tick(s)$ is the current tick. The initial state is
 $s_0 = ([], bot, 0)$. In Rocq, this tuple is represented using a record type
-`system` (`sys.v`, Line 6), with $s_0$ as `empty_system` (`sys.v`, Line 12).
+`system` #rocq-ref("system"), with $s_0$ as `empty_system` #rocq-ref("empty_system").
 
 We define $procs_sigma.alt (P)$ as the set of processes in a given list of
 processes $P$ with a process state of $sigma.alt$. That is,
@@ -51,7 +51,7 @@ $ procs_sigma.alt (P) = {p in P | procstate(p) = sigma.alt} $
 
 Particularly relevant are the sets of `RUNNABLE` processes $procs_RUNNABLE (P)$
 and `RUNNING` processes $procs_RUNNING (P)$. The former is represented in Rocq
-using the `candidates` function (`proc.v`, Line 171).
+using the `candidates` function #rocq-ref("candidates").
 
 We define the predicate $currproc(s, p)$ that holds when $p$ is in the set of
 `RUNNING` processes in $s$. and the identifier of the current running process of
@@ -59,7 +59,7 @@ $s$ matches that of $p$. That is,
 
 $ currproc(s, p) <== (p in procs_RUNNING (proctable(s)) and current(s) = pid(p)) $ 
 
-An equivalent predicate `is_running` is defined in Rocq (`sys.v`, Line 26).
+An equivalent predicate `is_running` is defined in Rocq #rocq-ref("is_running").
 
 Write $s step_e s'$ for a transition labeled by event $e$, and $s step s'$ for a
 transition of any type. The reflexive transitive closure of the latter relation
@@ -89,10 +89,10 @@ fields.
 Note that terminated processes remain in the process table.
 
 These transitions are represented using the inductive proposition `step`
-(`sys.v`, Line 47). We also have some helper functions and other propositions,
+#rocq-ref("step"). We also have some helper functions and other propositions,
 such as
 
-- `spawn_proc` (`sys.v`, Line 18) and the corresponding `s <$ b` notation
-  (`proc.v`, Line 24) for spawning a new process in a system with a given burst
-- `has_burst` (`sys.v`, Line 31) proposition, which holds when a process has
+- `spawn_proc` #rocq-ref("spawn_proc") and the corresponding `s <$ b` notation
+  #rocq-ref("x <$ y") for spawning a new process in a system with a given burst
+- `has_burst` #rocq-ref("has_burst") proposition, which holds when a process has
   positive remaining burst

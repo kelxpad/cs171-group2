@@ -26,7 +26,7 @@ returned by `candidates`.
 )
 
 This proves the biconditional, as shown in the `select_none` theorem
-(`main.v`, Line 16).
+#rocq-ref("select_none").
 
 Next, suppose that $select(P) = p$. If the candidate list were empty, `select`
 would return `none`, a contradiction. Thus, the list is of the form $b :: L$
@@ -38,9 +38,9 @@ the list. Otherwise, let $L = a :: T$. Depending on the result of $better(a, b)$
 the recursive call returns either $best(a, T)$ or $best(b, T)$. By the
 induction hypothesis, the former belongs to $a :: T$ and the latter to
 $b :: T$. In either case, the result belongs to $b :: a :: T$. This proves
-the `best_in_list` lemma (`main.v`, Line 31).
+the `best_in_list` lemma #rocq-ref("best_in_list").
 
 Applying this lemma to the candidate list gives $p in procs_RUNNABLE (P)$.
-This is the first conjunct of the `select_best` theorem (`main.v`, Line 119).
+This is the first conjunct of the `select_best` theorem #rocq-ref("select_best").
 
 With both these parts, we have proven #link(<property-1>)[*Property 1*].

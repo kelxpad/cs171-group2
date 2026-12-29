@@ -87,42 +87,51 @@
     },
 )
 
-// files
+// The paper and the optional appendix use the same Rocq sources.
+// From project/docs, compile with --root .. so Typst can read project/proofs.
+#let rocq-source(file) = read("../../proofs/" + file)
 
-#let proofs-main(..args) = {
-  codly.new(
-    raw(
-      read("/proofs/main.v"),
-      block: true,
-      lang: "rocq",
-    ),
-    file: "main.v",
-    ..args.named(),
+// Index declaration headers once. Notations use the quoted pattern as their name.
+#let rocq-index = {
+  let header = regex(
+    "^\\s*(?:Theorem|Lemma|Corollary|Definition|Fixpoint|Inductive|Structure|Record|Notation)"
+    + "\\s+(\"[^\"]+\"|[\\w']+)",
   )
+  let delimiters = regex("\"[^\"]*\"|\\(\\*|\\*\\)")
+  let locations = (:)
+  for file in ("proc.v", "sys.v", "main.v") {
+    let depth = 0
+    for (i, line) in rocq-source(file).split("\n").enumerate() {
+      let decl = if depth == 0 { line.match(header) }
+      if decl != none {
+        let name = decl.captures.first().trim("\"")
+        let hits = locations.at(name, default: ())
+        locations.insert(name, hits + ((file, i + 1),))
+      }
+      // Count lines inside nested comments, but ignore declarations in them.
+      for token in line.matches(delimiters) {
+        if token.text == "(*" { depth += 1 }
+        if token.text == "*)" { depth -= 1 }
+      }
+    }
+  }
+  locations
 }
 
-#let proofs-sys(..args) = {
-  codly.new(
-    raw(
-      read("/proofs/proc.v"),
-      block: true,
-      lang: "rocq",
-    ),
-    file: "proc.v",
-    ..args.named(),
-  )
+#let rocq-ref(name) = {
+  let hits = rocq-index.at(name, default: ())
+  assert(hits.len() > 0, message: "Missing Rocq declaration: " + name)
+  assert(hits.len() == 1, message: "Ambiguous Rocq declaration: " + name)
+  let (file, line) = hits.first()
+  [(#raw(file), Line #line)]
 }
 
-#let proofs-sys(..args) = {
-  codly.new(
-    raw(
-      read("/proofs/sys.v"),
-      block: true,
-      lang: "rocq",
-    ),
-    file: "sys.v",
-    ..args.named(),
-  )
-}
+#let proof-listing(file, ..args) = codly.new(
+  raw(rocq-source(file), block: true, lang: "rocq"),
+  file: file,
+  ..args.named(),
+)
 
-#let proofs-proc = file.with(file: "/proofs/proc.v")
+#let proofs-proc = proof-listing.with("proc.v")
+#let proofs-sys = proof-listing.with("sys.v")
+#let proofs-main = proof-listing.with("main.v")

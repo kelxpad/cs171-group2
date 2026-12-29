@@ -56,7 +56,7 @@ We look at each transition:
   ],
 )
 
-A similar proof is done in Rocq in the `non_preemption` theorem (`main.v`, Line
-338).
+A similar proof is done in Rocq in the `non_preemption` theorem
+#rocq-ref("non_preemption").
 
 With this, we have proven #link(<property-5>)[*Property 5*].

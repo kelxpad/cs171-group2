@@ -6,7 +6,7 @@ $P$ are distinct. That is, numbering the entries of $P$ from zero,
 
 $ nodup(P) <==> (forall i, j in NN, i < j < |P| ==> pid(P_i) eq.not pid(P_j)) $
 
-In Rocq, this is expressed by `unique_pids` (`proc.v`, Line 45). We first show
+In Rocq, this is expressed by `unique_pids` #rocq-ref("unique_pids"). We first show
 that if $nodup(P)$ holds, a nonempty candidate list has exactly one best
 process. That is,
 
@@ -18,7 +18,7 @@ $
 Assume that the premises hold. If $select(P) = bot$, then by
 #link(<property-1>)[*Property 1*], $procs_RUNNABLE (P) = emptyset$, a
 contradiction. Thus, $select(P) = p$ for some $p$. By `select_best`
-(`main.v`, Line 119), $p$ is runnable and satisfies $isbest(P, p)$. This
+#rocq-ref("select_best"), $p$ is runnable and satisfies $isbest(P, p)$. This
 proves existence.
 
 For uniqueness, suppose that $q in procs_RUNNABLE (P)$ also satisfies
@@ -31,14 +31,15 @@ would be preferred. With equal bursts, a difference in creation ticks would
 favor the process created earlier. Hence, their creation ticks are also equal.
 If their PIDs differed, the process with the lower PID would then be preferred.
 Thus, $pid(p) = pid(q)$, as shown in the `better_tie_pid` lemma
-(`main.v`, Line 133).
+#rocq-ref("better_tie_pid").
 
-By `candidates_spec` (`proc.v`, Line 180), $p, q in P$. Since $nodup(P)$ holds,
-`unique_pids_inj` (`proc.v`, Line 60) gives $p = q$. This proves the
-`minimum_priority_unique` lemma (`main.v`, Line 146).
+By `candidates_spec` #rocq-ref("candidates_spec"), $p, q in P$. Since
+$nodup(P)$ holds,
+`unique_pids_inj` #rocq-ref("unique_pids_inj") gives $p = q$. This proves the
+`minimum_priority_unique` lemma #rocq-ref("minimum_priority_unique").
 
 Combining these results gives the `minimum_priority_exists_unique` theorem
-(`main.v`, Line 159).
+#rocq-ref("minimum_priority_exists_unique").
 
 #block(width: 100%, breakable: false)[
   We write $perm(P, Q)$ when $Q$ is a permutation of $P$. We now show that
@@ -54,8 +55,9 @@ each process, we have, for any $r$,
 
 $ r in procs_RUNNABLE (P) <==> r in procs_RUNNABLE (Q) $
 
-This is the `candidates_permutation_in` lemma (`main.v`, Line 173). We now
-consider the four possible outcomes of the two selections.
+This is the `candidates_permutation_in` lemma
+#rocq-ref("candidates_permutation_in"). We now consider the four possible
+outcomes of the two selections.
 
 #bycases(
   [
@@ -91,6 +93,6 @@ consider the four possible outcomes of the two selections.
 )
 
 Therefore, $select(P) = select(Q)$, as shown in the `select_permutation`
-theorem (`main.v`, Line 184).
+theorem #rocq-ref("select_permutation").
 
 With both these parts, we have proven #link(<property-3>)[*Property 3*].

@@ -29,7 +29,7 @@ First, we prove the base case. By definition, $s_0 = ([], bot, 0)$.
   $procs_RUNNING (proctable(s)) = emptyset$.
 
 Therefore, $valid(s_0)$ holds. A similar proof is done in Rocq in the
-`empty_system_valid` theorem (`main.v`, Line 213).
+`empty_system_valid` theorem #rocq-ref("empty_system_valid").
 
 Next, we prove that every system transition preserves state validity. We look at
 each transition:
@@ -106,9 +106,10 @@ each transition:
 )
 
 Therefore, every system transition preserves state validity. A similar proof is
-done in Rocq in the `step_preserves_valid_system` theorem (`main.v`, Line 225).
+done in Rocq in the `step_preserves_valid_system` theorem
+#rocq-ref("step_preserves_valid_system").
 Thus, we can conclude by structural induction that any state reachable from the
 initial state through a series of state transitions is valid. A similar proof is
-done in Rocq in the `reachable_valid` theorem (`main.v`, Line 311).
+done in Rocq in the `reachable_valid` theorem #rocq-ref("reachable_valid").
 
 With this, we have proven #link(<property-4>)[*Property 4*].

@@ -2,7 +2,7 @@
 #import "@preview/codly:2.0.0"
 #import "@preview/itemize:0.3.1"
 
-#import "/src/common.typ": hnf
+#import "src/common.typ": hnf
 
 // redundancy for formatting footnotes
 // TODO: find better solution
