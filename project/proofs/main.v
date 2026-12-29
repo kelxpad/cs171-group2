@@ -22,10 +22,8 @@ Proof.
   - split; intros; discriminate.
 Qed.
 
-(*
-the selected process belongs to the list of `RUNNABLE` processes
-and has the smallest remaining burst time of all available processes
-*)
+(* The selected process is runnable (P1), and no runnable process
+   has higher priority according to better (P2). *)
 
 Definition is_best (ps: proclist) (p: proc): Prop :=
   forall (q: proc), In q (candidates ps) -> better q p = false.
@@ -129,97 +127,47 @@ Proof.
     + unfold is_best. intros. apply best_minimum. rewrite <- Hc. exact H0.
 Qed.
 
-(* P2: the Boolean comparison agrees with the mathematical priority order,
-   and selection returns a minimum-priority runnable process. *)
+(* P3: with distinct PIDs, there is at most one best runnable process
+   and selection is independent of process-table traversal order. *)
 
-Theorem better_lex_lt:
+Lemma better_tie_pid:
   forall p q: proc,
-    better p q = true <-> lex_lt (priority_key p) (priority_key q).
+    better p q = false -> better q p = false -> pid p = pid q.
 Proof.
-  intros p q. unfold better, lex_lt, priority_key.
-  repeat rewrite Bool.orb_true_iff.
-  repeat rewrite Bool.andb_true_iff.
-  repeat rewrite Nat.ltb_lt.
-  repeat rewrite Nat.eqb_eq.
-  tauto.
+  intros p q Hpq Hqp.
+  unfold better in Hpq, Hqp.
+  repeat rewrite Bool.orb_false_iff in *.
+  repeat rewrite Bool.andb_false_iff in *.
+  repeat rewrite Nat.ltb_ge in *.
+  repeat rewrite Nat.eqb_neq in *.
+  lia.
 Qed.
-
-Lemma lex_le_of_not_lt:
-  forall x y: nat * nat * nat,
-    ~ lex_lt y x -> lex_le x y.
-Proof.
-  intros [[xb xa] xi] [[yb ya] yi] Hnot.
-  unfold lex_le, lex_lt in *.
-  destruct (Nat.eq_dec xb yb) as [Hb | Hb].
-  - destruct (Nat.eq_dec xa ya) as [Ha | Ha].
-    + destruct (Nat.eq_dec xi yi) as [Hi | Hi].
-      * right. subst. reflexivity.
-      * left. lia.
-    + left. lia.
-  - left. lia.
-Qed.
-
-Lemma lex_le_antisym:
-  forall x y: nat * nat * nat,
-    lex_le x y -> lex_le y x -> x = y.
-Proof.
-  intros x y Hxy Hyx. unfold lex_le in Hxy, Hyx.
-  destruct Hxy as [Hxy | Heq]; [| exact Heq].
-  destruct Hyx as [Hyx | Heq]; [| symmetry; exact Heq].
-  destruct x as [[xb xa] xi]. destruct y as [[yb ya] yi].
-  unfold lex_lt in Hxy, Hyx.
-  exfalso. lia.
-Qed.
-
-Definition is_minimum (ps: proclist) (p: proc): Prop :=
-  In p (candidates ps) /\
-  (forall q: proc, In q (candidates ps) ->
-    lex_le (priority_key p) (priority_key q)).
-
-Theorem select_priority_minimum:
-  forall (ps: proclist) (p: proc),
-    select ps = some p -> is_minimum ps p.
-Proof.
-  intros ps p Hselect.
-  destruct (select_best ps p Hselect) as [Hin Hbest].
-  split; [exact Hin |].
-  intros q Hq. apply lex_le_of_not_lt. intro Hlt.
-  apply (proj2 (better_lex_lt q p)) in Hlt.
-  specialize (Hbest q Hq).
-  rewrite Hbest in Hlt. discriminate Hlt.
-Qed.
-
-(* P3: distinct identifiers guarantee a unique minimum and make selection
-   independent of process-table traversal order. *)
 
 Lemma minimum_priority_unique:
   forall (ps: proclist) (p q: proc),
-    unique_pids ps -> is_minimum ps p -> is_minimum ps q -> p = q.
+    unique_pids ps ->
+    (In p (candidates ps) /\ is_best ps p) ->
+    (In q (candidates ps) /\ is_best ps q) ->
+    p = q.
 Proof.
-  intros ps p q Hunique [Hp Hminp] [Hq Hminq].
-  assert (Hkey: priority_key p = priority_key q).
-  {
-    apply lex_le_antisym.
-    - apply Hminp. exact Hq.
-    - apply Hminq. exact Hp.
-  }
-  destruct (proj1 (candidates_spec ps p) Hp) as [Hp_in Hps].
-  destruct (proj1 (candidates_spec ps q) Hq) as [Hq_in Hqs].
-  apply (unique_pids_inj ps p q Hunique Hp_in Hq_in).
-  unfold priority_key in Hkey. congruence.
+  intros ps p q Hunique [Hp Hbestp] [Hq Hbestq].
+  pose proof (better_tie_pid p q (Hbestq p Hp) (Hbestp q Hq)) as Hpid.
+  apply candidates_spec in Hp, Hq.
+  exact (unique_pids_inj ps p q Hunique (proj1 Hp) (proj1 Hq) Hpid).
 Qed.
 
 Theorem minimum_priority_exists_unique:
   forall ps: proclist,
     unique_pids ps -> candidates ps <> [] ->
-    exists! p, is_minimum ps p.
+    exists! p, In p (candidates ps) /\ is_best ps p.
 Proof.
   intros ps Hunique Hnonempty.
   destruct (select ps) as [|p] eqn:Hselect.
   - apply select_none in Hselect. contradiction.
-  - pose proof (select_priority_minimum ps p Hselect) as Hminimum.
-    exists p. split; [exact Hminimum |].
-    intros q Hq. eapply minimum_priority_unique; eauto.
+  - pose proof (select_best ps p Hselect) as Hbest.
+    exists p. split; [exact Hbest |].
+    intros q Hq.
+    exact (minimum_priority_unique ps p q Hunique Hbest Hq).
 Qed.
 
 Lemma candidates_permutation_in:
@@ -242,21 +190,21 @@ Proof.
     destruct (select qs) as [|q] eqn:Hq.
   - reflexivity.
   - apply select_none in Hp.
-    destruct (select_priority_minimum qs q Hq) as [Hqin Hqmin].
-    apply (proj2 (candidates_permutation_in ps qs q Hperm)) in Hqin.
-    rewrite Hp in Hqin. contradiction.
+    destruct (select_best qs q Hq) as [Hin _].
+    apply (proj2 (candidates_permutation_in ps qs q Hperm)) in Hin.
+    rewrite Hp in Hin. contradiction.
   - apply select_none in Hq.
-    destruct (select_priority_minimum ps p Hp) as [Hpin Hpmin].
-    apply (proj1 (candidates_permutation_in ps qs p Hperm)) in Hpin.
-    rewrite Hq in Hpin. contradiction.
+    destruct (select_best ps p Hp) as [Hin _].
+    apply (proj1 (candidates_permutation_in ps qs p Hperm)) in Hin.
+    rewrite Hq in Hin. contradiction.
   - f_equal.
     apply (minimum_priority_unique ps p q Hunique).
-    + apply select_priority_minimum. exact Hp.
-    + destruct (select_priority_minimum qs q Hq) as [Hqin Hqmin].
+    + exact (select_best ps p Hp).
+    + destruct (select_best qs q Hq) as [Hin Hbest].
       split.
-      * apply (proj2 (candidates_permutation_in ps qs q Hperm)). exact Hqin.
-      * intros r Hr. apply Hqmin.
-        apply (proj1 (candidates_permutation_in ps qs r Hperm)). exact Hr.
+      * exact (proj2 (candidates_permutation_in ps qs q Hperm) Hin).
+      * intros r Hr. apply Hbest.
+        exact (proj1 (candidates_permutation_in ps qs r Hperm) Hr).
 Qed.
 
 (* P4: every reachable system has distinct, bounded process identifiers

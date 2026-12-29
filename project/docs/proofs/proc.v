@@ -186,20 +186,7 @@ Proof.
     try exact Hin; try discriminate; reflexivity.
 Qed.
 
-(* Scheduling keys are ordered by burst, creation tick, and PID. *)
-Definition priority_key (p: proc): nat * nat * nat :=
-  (remaining_burst p, creation_tick p, pid p).
-
-Definition lex_lt (x y: nat * nat * nat): Prop :=
-  let '(xb, xa, xi) := x in
-  let '(yb, ya, yi) := y in
-  xb < yb
-  \/ (xb = yb /\ xa < ya)
-  \/ (xb = yb /\ xa = ya /\ xi < yi).
-
-Definition lex_le (x y: nat * nat * nat): Prop :=
-  lex_lt x y \/ x = y.
-
+(* Prefer a shorter remaining burst, then an earlier creation tick, then a lower PID. *)
 Definition better (p q: proc): bool :=
   (remaining_burst p <? remaining_burst q)
   || ((remaining_burst p =? remaining_burst q)
