@@ -49,9 +49,9 @@ processes $P$ with a process state of $sigma.alt$. That is,
 
 $ procs_sigma.alt (P) = {p in P | procstate(p) = sigma.alt} $
 
-Particularly relevant are the sets of `RUNNABLE` processes $procs_RUNNABLE (P)$
-and `RUNNING` processes $procs_RUNNING (P)$. The former is represented in Rocq
-using the `candidates` function #rocq-ref("candidates").
+In Rocq, `candidates` #rocq-ref("candidates") returns the list of `RUNNABLE`
+processes in $P$, preserving their order and multiplicity. The corresponding
+set is $procs_RUNNABLE (P)$.
 
 We define the predicate $currproc(s, p)$ that holds when $p$ is in the set of
 `RUNNING` processes in $s$. and the identifier of the current running process of
@@ -59,7 +59,7 @@ $s$ matches that of $p$. That is,
 
 $ 
   currproc(s, p)  \
-  <== (p in procs_RUNNING (proctable(s)) and current(s) = pid(p))
+  <==> (p in procs_RUNNING (proctable(s)) and current(s) = pid(p))
 $ 
 
 An equivalent predicate `is_running` is defined in Rocq #rocq-ref("is_running").
@@ -69,25 +69,26 @@ transition of any type. The reflexive transitive closure of the latter relation
 is denoted by $multistep$.
 
 The transition system consists of four events, each updating only the specified
-fields.
+fields. For `dispatch`, `run`, and `exit`, let $r$ be the first record in
+$proctable(s)$ with the same identifier as the process $p$ in the premises.
+We use `update_proclist` #rocq-ref("update_proclist") to replace $r$ with
+the record $r'$ specified by the event. If the identifiers are distinct,
+then $r = p$.
 
-// TODO: come up with better formulation of post-conditions
 + *`arrive`* --- for $s step_arrive s'$, prepend a new process 
   $p = (|proctable(s)|, RUNNABLE, tick(s), b)$ for any burst budget $b in NN$ to the
   process table, such that $proctable(s') = p :: proctable(s)$;
 
-+ *`dispatch`* --- for $s step_dispatch s'$, given $current(s) = bot$ and a
-  successful selection of $p$, set $procstate(p) = RUNNING$ and assign
-  $current(s') = pid(p)$, such that $currproc(s', p)$;
++ *`dispatch`* --- for $s step_dispatch s'$, given $current(s) = bot$,
+  $select(proctable(s)) = p$, and $p in proctable(s)$, set
+  $r' = (pid(r), RUNNING, creation(r), burst(r))$ and $current(s') = pid(p)$.
 
 + *`run`* --- for $s step_run s'$, given $currproc(s, p)$ and $burst(p) > 0$,
-  decrement the remaining burst of $p$ and increment the system tick, such that
-  the following hold: $currproc(s', p') and p' = (pid(p), procstate(p),
-  creation(p), burst(p) - 1) and tick(s') = tick(s) + 1$; and
+  set $r' = (pid(r), procstate(r), creation(r), burst(p) - 1)$,
+  $current(s') = pid(p)$, and $tick(s') = tick(s) + 1$.
 
 + *`exit`* --- for $s step_exit s'$, given $currproc(s, p)$ and $burst(p) = 0$,
-  set $procstate(p) = ZOMBIE$ and $current(s') = bot$, such that $procs_RUNNING
-  (proctable(s')) = emptyset$.
+  set $r' = (pid(r), ZOMBIE, creation(r), burst(r))$ and $current(s') = bot$.
 
 Note that terminated processes remain in the process table.
 

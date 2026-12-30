@@ -38,19 +38,19 @@ each transition:
   [
     $s step_dispatch s'$
 
-    // TODO: check alignment with Rocq proof
-    Assume that the premises hold. For $s step_dispatch s'$ to exist, 
-    it must be the case that $current(s) = bot$ and $select(proctable(s)) = p$.
-    Thus, by the definition of $valid$, we have that there are no duplicates in
-    $proctable(s)$, that each process identifier is bounded by the length of
-    $proctable(s)$, and that $procs_RUNNING (proctable(s)) = emptyset$. 
+    Assume that the premises hold. Then $current(s) = bot$,
+    $select(proctable(s)) = p$, and $p in proctable(s)$. Since $valid(s)$
+    holds, the process identifiers are distinct and bounded by the length
+    of the table, and $procs_RUNNING (proctable(s)) = emptyset$.
 
-    When we set $procstate(p) = RUNNING$ in $proctable(s')$, only one process is
-    modified to have the `RUNNING` state. Thus, we can be certain that
-    $procs_RUNNING (proctable(s')) = {p}$. When we assign $current(s') = pid(p)$,
-    $s'$ now fulfills the right part of the second condition. No changes have
-    been made to the identifiers in the process table so the first condition is
-    still fulfilled. Therefore, $valid(s')$ holds.
+    Let $p' = (pid(p), RUNNING, creation(p), burst(p))$. Since the identifiers
+    are distinct, $p$ is the only record with identifier $pid(p)$. Thus,
+    `dispatch` replaces $p$ with $p'$ and leaves all other records unchanged.
+    The identifiers and the length of the table are unchanged, so the first
+    condition still holds. Since no process was running in $s$, we have
+    $procs_RUNNING (proctable(s')) = {p'}$. Furthermore,
+    $current(s') = pid(p) = pid(p')$, so $currproc(s', p')$ holds. Thus,
+    the second condition is also satisfied, and $valid(s')$ holds.
   ],
   [
     $s step_run s'$
