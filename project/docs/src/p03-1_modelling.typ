@@ -13,7 +13,7 @@ $ p = (pid(p), procstate(p), creation(p), burst(p)) $
 where $pid(p)$ is its process identifier, $procstate(p)$ its state,
 $creation(p)$ its creation tick, and $burst(p)$ its remaining burst time. The
 process identifier, creation tick, and remaining burst time are represented by
-natural numbers, while the state takes from the `procstate` values enumerated by
+natural numbers, while the state takes one of the `procstate` values enumerated by
 `xv6`. That is,
 
 $ {UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE} $
@@ -23,7 +23,7 @@ ${RUNNABLE, RUNNING, ZOMBIE}$ as the other process states are not relevant or
 used in our models and properties.
 
 In Rocq, this tuple is represented using a record type `proc` #rocq-ref("proc").
-We also have some helper functions and lemmas, such as
+We also have some helper functions and a type alias, such as
 
 - `make_proc` #rocq-ref("make_proc") and the corresponding `$( p ; s ; c ; b )`
   notation #rocq-ref("$( w ; x ; y ; z )") for creating new processes
@@ -54,7 +54,7 @@ processes in $P$, preserving their order and multiplicity. The corresponding
 set is $procs_RUNNABLE (P)$.
 
 We define the predicate $currproc(s, p)$ that holds when $p$ is in the set of
-`RUNNING` processes in $s$. and the identifier of the current running process of
+`RUNNING` processes in $s$ and the identifier of the current running process of
 $s$ matches that of $p$. That is,
 
 $ 

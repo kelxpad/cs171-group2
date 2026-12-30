@@ -22,11 +22,11 @@ $ s_0 multistep s ==> valid(s) $
 
 First, we prove the base case. By definition, $s_0 = ([], bot, 0)$.
 
-+ Since the process table is emtpy, the first condition is vacuously true.
++ Since the process table is empty, the first condition is vacuously true.
 + Again, since the process table is empty, there are no runnable processes.
   There is also no process currently being run. Thus, $s_0$ matches the left
-  part of the second condition, where $current(s) = bot$ and
-  $procs_RUNNING (proctable(s)) = emptyset$.
+  part of the second condition, where $current(s_0) = bot$ and
+  $procs_RUNNING (proctable(s_0)) = emptyset$.
 
 Therefore, $valid(s_0)$ holds. A similar proof is done in Rocq in the
 `empty_system_valid` theorem #rocq-ref("empty_system_valid").
@@ -90,7 +90,7 @@ each transition:
     // TODO: check alignment with Rocq proof
     Assume that the premises hold. No conditions need to be met for 
     $s step_arrive s'$ to exist. By the definition of $valid$, we have that
-    there are no duplicates in $proctable(s)$, that each process identifier is
+    there are no duplicates in $proctable(s)$, and that each process identifier is
     bounded by the length of $proctable(s)$. 
 
     Thus, when we prepend $p = (|proctable(s)|, RUNNABLE, tick(s), b)$ to the
