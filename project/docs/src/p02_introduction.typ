@@ -13,7 +13,7 @@ progressively introducing more functionality. This study focuses on Phase 1 of
 the project @project-specs[Sec. 4.1.1], which implements what is essentially a
 Shortest Job First (SJF) scheduler. At each scheduling decision, the scheduler
 selects the runnable process with the shortest remaining burst time, breaking
-ties by earlier creation time and then by lower process identifier (PID).
+ties by earlier creation time and then by lower process identifier (PID) @project-specs[Sec. 2.3].
 
 Establishing the correctness of the scheduler requires reasoning about process
 selection as well as changes to the process table during execution. We formalize

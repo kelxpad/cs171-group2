@@ -39,7 +39,7 @@
   #maketitle(
     title: [CS 171 --- Verification of a Shortest-Job-First Scheduler],
     authors: ("D.S. Flores", "K.F. Padilla", "H.J. Vicencio"),
-    date: datetime(year: 2026, month: 12, day: 25).display("[day] [month repr:long] [year]"),
+    date: datetime(year: 2026, month: 12, day: 30).display("[day] [month repr:long] [year]"),
   )
 ]
 
