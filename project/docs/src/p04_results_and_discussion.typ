@@ -2,34 +2,43 @@
 
 = Results and Discussion
 
-We have proven the following properties of the SJF scheduling policy:
+In our single-processor model, we have proven seven properties of the SJF
+scheduler.
 
-+ the scheduler will select a runnable process from the process table if there
-  is one available;
-+ the selected process is the most preferred under the criteria of the
-  scheduler (#ie the one with the least burst time, with ties broken by earliest
-  creation time, then lowest process identifier);
-+ there is at most one most preferred process, and that the scheduler will
-  select this process no matter the traversal order of the process table;
-+ every transition that a system state can undergo---#ie the arrival
-  of a new process, the dispatch of the selected process in an idle system, the
-  running of a process for one system tick, and the exiting of a finished
-  process---preserves the system invariant through the transition;
-+ no transition ever replaces the currently running process so long as that
-  process has not yet finished running (#ie reached zero burst);
-+ the running of a process properly updates the process record with the
-  decremented burst time; and
-+ the dispatch and exiting of processes follows the stated pre- and
-  post-conditions.
++ The scheduler selects a process precisely when a runnable process exists.
++ It selects the runnable process with the shortest remaining burst time,
+  breaking ties by earlier creation time and then by lower PID.
++ If PIDs are distinct, the choice of process is unique and independent
+  of the order of entries in the process table.
++ The initial state satisfies the system invariant, and every transition
+  preserves it.
++ A running process retains the processor while its remaining burst is positive.
++ Each `run` transition advances the clock and reduces the remaining burst
+  of the running process by one tick.
++ A running process may exit when its burst reaches zero, leaving the
+  processor idle. When the processor is idle and a runnable process exists,
+  the scheduler may dispatch the selected process, setting its state to
+  `RUNNING`.
 
-Thus, the scheduler performs the scheduling policy according to the
-specified behaviour.
+By #link(<property-4>)[*Property~4*], the PIDs are distinct in every state
+reachable from $s_0$, as required by #link(<property-3>)[*Property~3*].
+Suppose, for instance, that two processes, each with a burst of two ticks,
+arrive in succession in an initially empty system. Both have creation tick $0$
+since `arrive` does not advance the clock. The second arrival places the process
+with PID $1$ at the head of the table. In either traversal order, the
+scheduler selects the process with PID $0$.
 
-It is to be stated that this paper does not cover the full extent of attributes
-that are usually associated with scheduler correctness, such as fairness and
-starvation mitigation. There are also features within the usual implementation
-of `xv6` process scheduling that are not represented in the model due to
-limitations in scope; chiefly, pre-emption and processes going to sleep or
-yielding early. Finally, the model used in this paper is not made to correspond
-with an actual C code scheduler, such as one actually submitted for Phase 1 of
-CS 140 Project 1.
+Suppose further that a third process with a burst of one tick arrives
+immediately after dispatch. By #link(<property-1>)[*Property~1*] and
+#link(<property-2>)[*Property~2*], applying `select` to the resulting table
+gives the third process. By #link(<property-5>)[*Property~5*], however, the
+process with PID $0$ retains the processor. It takes exactly two `run`
+transitions to exhaust its burst (#link(<property-6>)[*Property~6*]).
+Only then can it exit and leave the processor idle for another dispatch
+(#link(<property-7>)[*Property~7*]).
+
+These results do not guarantee eventual exit or dispatch, fairness, or
+freedom from starvation. The model excludes pre-emption and does
+not allow processes to sleep or yield early. The proofs apply only to this
+model. Verifying a C implementation of the Phase 1 scheduler in `xv6` for
+CS 140 Project 1 is beyond the scope of this paper.
